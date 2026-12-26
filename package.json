@@ -1,0 +1,22 @@
+{
+  "name": "vex",
+  "version": "1.0.0",
+  "description": "VEX - a social discovery platform with random video chat, rooms, games and real-time messaging.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed": "node lib/seed.js",
+    "test": "node tmp/smoke.mjs",
+    "test:security": "node tmp/security.mjs",
+    "test:all": "node tmp/smoke.mjs && node tmp/security.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

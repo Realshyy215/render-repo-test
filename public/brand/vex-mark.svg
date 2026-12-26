@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="brand-title">
+  <title id="brand-title">VEX</title>
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="#C3A6FF"/>
+  <path fill="#67459D" d="M5.5 13h11l6 9.5-5.5 8.5z"/>
+  <path fill="#1D132C" d="M30 11h12L24.5 38.5h-3L18 33z"/>
+</svg>

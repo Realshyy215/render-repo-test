@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEX Marketplace</title>
+<link rel="icon" type="image/svg+xml" href="/brand/vex-mark.svg">
+<style>
+  :root {
+    --bg: #08090f;
+    --bg-soft: #0d0f18;
+    --panel: rgba(20, 22, 35, 0.9);
+    --panel-2: rgba(28, 31, 46, 0.9);
+    --line: rgba(255, 255, 255, 0.1);
+    --line-soft: rgba(255, 255, 255, 0.07);
+    --text: #f4f5fa;
+    --muted: #9aa0b4;
+    --muted-2: #6f748a;
+    --accent: #a78bfa;
+    --accent-2: #22d3ee;
+    --accent-3: #fb7185;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #fb7185;
+    --radius: 24px;
+    --radius-sm: 16px;
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1100px 700px at 12% -10%, rgba(167, 139, 250, 0.2), transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+      radial-gradient(800px 600px at 50% 120%, rgba(251, 113, 133, 0.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .hidden { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  .app { min-height: 100vh; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: 18px;
+    padding: 14px clamp(16px, 4vw, 48px);
+    background: rgba(8, 9, 15, 0.82);
+    border-bottom: 1px solid var(--line-soft);
+    backdrop-filter: blur(18px);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; font-weight: 800; letter-spacing: -0.03em;
+    font-size: 20px; white-space: nowrap;
+  }
+  .brand { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .brand .vex-logo { display: block; width: auto; height: 28px; }
+  .brand small {
+    display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted-2); margin-top: -2px;
+  }
+  .search-wrap {
+    flex: 1 1 auto; max-width: 620px; position: relative;
+  }
+  .search-wrap svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; color: var(--muted-2); pointer-events: none;
+  }
+  .search-wrap input {
+    width: 100%; height: 46px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.045);
+    color: var(--text); padding: 0 44px 0 42px;
+    outline: none; transition: border-color 160ms ease, background 160ms ease;
+  }
+  .search-wrap input::placeholder { color: var(--muted-2); }
+  .search-wrap input:focus {
+    border-color: rgba(167, 139, 250, 0.65);
+    background: rgba(255, 255, 255, 0.065);
+  }
+  .clear-search {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 9px; border: 0;
+    background: rgba(255, 255, 255, 0.07); color: var(--muted);
+    display: none; place-items: center;
+  }
+  .clear-search.show { display: grid; }
+  .top-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px; border-radius: 13px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.055);
+    color: var(--text); font-weight: 650; text-decoration: none;
+    transition: transform 140ms ease, background 160ms ease, border-color 160ms ease;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.09); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    border-color: transparent;
+    background: linear-gradient(120deg, #8b5cf6, #22d3ee);
+    color: #070910; box-shadow: 0 12px 35px rgba(139, 92, 246, 0.28);
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: #ffd7dc; border-color: rgba(251, 113, 133, 0.3); background: rgba(251, 113, 133, 0.1); }
+  .btn.danger:hover { background: rgba(251, 113, 133, 0.18); }
+  .btn.small { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+  .btn.full { width: 100%; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .account {
+    display: inline-flex; align-items: center; gap: 9px;
+    min-height: 44px; padding: 5px 13px 5px 5px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.045); color: var(--text);
+    font-weight: 650; max-width: 230px;
+  }
+  .account:hover { background: rgba(255, 255, 255, 0.08); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 17px; flex: 0 0 auto;
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .account .avatar { width: 36px; height: 36px; }
+
+  main { width: min(1440px, 100%); margin: 0 auto; padding: 34px clamp(16px, 4vw, 48px) 80px; }
+
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    gap: 30px; align-items: stretch;
+    margin-bottom: 28px;
+  }
+  .hero-copy { padding: 10px 4px 4px; max-width: 720px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 0 14px; color: var(--accent-2);
+    font-size: 12px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: ""; width: 22px; height: 1px; background: currentColor; opacity: 0.7;
+  }
+  h1 {
+    margin: 0 0 14px; font-size: clamp(38px, 5.4vw, 70px);
+    line-height: 0.98; letter-spacing: -0.055em; font-weight: 850;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(100deg, #c4b5fd, #67e8f9 55%, #fda4af);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p {
+    margin: 0 0 24px; max-width: 620px; color: var(--muted);
+    font-size: clamp(15px, 1.4vw, 18px); line-height: 1.6;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-stats {
+    display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 28px;
+    color: var(--muted-2); font-size: 13px;
+  }
+  .hero-stats strong { color: var(--text); font-size: 18px; letter-spacing: -0.02em; }
+
+  .hero-art {
+    position: relative; min-height: 380px; border-radius: 32px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(480px 260px at 70% 12%, rgba(34, 211, 238, 0.3), transparent 70%),
+      radial-gradient(420px 320px at 20% 80%, rgba(251, 113, 133, 0.22), transparent 70%),
+      linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .hero-art::before, .hero-art::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(2px);
+  }
+  .hero-art::before {
+    width: 280px; height: 280px; left: -90px; top: 120px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.035), 0 0 0 56px rgba(255, 255, 255, 0.02);
+  }
+  .hero-art::after {
+    width: 180px; height: 180px; right: -50px; bottom: -40px;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.6), transparent 70%);
+  }
+  .float-card {
+    position: absolute; z-index: 1;
+    width: 220px; padding: 14px;
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 14, 24, 0.78);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .float-card:nth-child(1) { left: 22px; top: 28px; }
+  .float-card:nth-child(2) { right: 22px; top: 42%; }
+  .float-card:nth-child(3) { left: 34%; bottom: 28px; }
+  .float-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted-2); }
+  .float-value { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .float-sub { font-size: 12px; color: var(--muted); }
+  .float-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 12px rgba(52, 211, 153, 0.7); }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    flex-wrap: wrap; margin: 0 0 20px;
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.035);
+    color: var(--muted); border-radius: 999px; padding: 8px 13px;
+    font-size: 13px; font-weight: 600; transition: 160ms ease;
+  }
+  .chip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
+  .chip.active {
+    color: #08090f; border-color: transparent;
+    background: linear-gradient(120deg, #c4b5fd, #67e8f9);
+  }
+  .filters { display: flex; gap: 10px; }
+  .filters select {
+    height: 40px; border-radius: 11px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.045); color: var(--text);
+    padding: 0 12px; outline: none;
+  }
+  .filters select:focus { border-color: rgba(167, 139, 250, 0.65); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    position: relative; overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    display: flex; flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-4px); border-color: rgba(167, 139, 250, 0.38);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+  }
+  .card-open {
+    display: block; width: 100%; text-align: left; border: 0; background: transparent;
+    color: inherit; padding: 0;
+  }
+  .thumb {
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, rgba(167, 139, 250, 0.35), transparent 55%),
+      linear-gradient(140deg, #1a1d2e, #0b0d15);
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms ease; }
+  .card:hover .thumb img { transform: scale(1.045); }
+  .thumb .status-badge, .thumb .cond-badge {
+    position: absolute; top: 10px; border-radius: 999px;
+    padding: 5px 9px; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    background: rgba(8, 9, 15, 0.8); border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+  }
+  .thumb .cond-badge { left: 10px; top: 10px; color: var(--muted); }
+  .thumb .status-badge { right: 10px; color: #bbf7d0; }
+  .thumb .status-badge.sold { color: #fecdd3; }
+  .thumb .status-badge.reserved { color: #fde68a; }
+  .fav-btn {
+    position: absolute; right: 10px; bottom: 10px;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(8, 9, 15, 0.72); color: #fff;
+    display: grid; place-items: center; font-size: 18px;
+    backdrop-filter: blur(10px); transition: 160ms ease;
+  }
+  .fav-btn:hover { transform: scale(1.08); background: rgba(8, 9, 15, 0.9); }
+  .fav-btn.on { color: #fb7185; border-color: rgba(251, 113, 133, 0.45); }
+  .card-body { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .card-body h3 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -0.015em; }
+  .card-meta { color: var(--muted-2); font-size: 12px; }
+  .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 8px; }
+  .price { font-size: 20px; font-weight: 850; letter-spacing: -0.035em; }
+  .price small { font-size: 12px; font-weight: 600; color: var(--muted-2); }
+  .card-cta { color: var(--accent-2); font-size: 12px; font-weight: 750; }
+
+  .empty {
+    text-align: center; padding: 70px 20px; border-radius: var(--radius);
+    border: 1px dashed var(--line); color: var(--muted); background: rgba(255, 255, 255, 0.02);
+  }
+  .empty h2 { margin: 0 0 8px; color: var(--text); font-size: 24px; }
+  .empty p { margin: 0 0 20px; }
+  .loading {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 80px 20px; color: var(--muted);
+  }
+  .spinner {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.15); border-top-color: var(--accent);
+    animation: spin 800ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(4, 5, 10, 0.72);
+    backdrop-filter: blur(10px);
+    display: grid; place-items: center;
+    padding: 24px;
+  }
+  .modal {
+    width: min(980px, 100%); max-height: calc(100vh - 48px); overflow: auto;
+    border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, #141622, #0b0d15);
+    box-shadow: var(--shadow);
+    animation: modalIn 180ms ease-out;
+  }
+  .modal.narrow { width: min(520px, 100%); }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(0.99); } to { opacity: 1; transform: none; } }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 22px; border-bottom: 1px solid var(--line-soft);
+    position: sticky; top: 0; z-index: 2;
+    background: rgba(15, 17, 27, 0.94); backdrop-filter: blur(16px);
+  }
+  .modal-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+  .modal-body { padding: 22px; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 18px 22px; border-top: 1px solid var(--line-soft);
+    position: sticky; bottom: 0; background: rgba(11, 13, 21, 0.94); backdrop-filter: blur(16px);
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 11px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.045);
+    color: var(--muted); display: grid; place-items: center; font-size: 20px;
+  }
+  .icon-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+
+  .item-detail {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+    gap: 0;
+  }
+  .item-detail .image-wrap {
+    min-height: 420px; background: radial-gradient(circle at 30% 20%, rgba(167, 139, 250, 0.3), transparent 60%),
+      linear-gradient(140deg, #171a28, #0a0c12);
+  }
+  .item-detail .image-wrap img { width: 100%; height: 100%; object-fit: cover; min-height: 420px; }
+  .item-info { padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+  .item-info h2 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -0.045em; }
+  .item-price { font-size: 34px; font-weight: 900; letter-spacing: -0.05em; }
+  .item-price small { font-size: 15px; font-weight: 600; color: var(--muted-2); letter-spacing: 0; }
+  .seller-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border: 1px solid var(--line-soft); border-radius: 16px; background: rgba(255, 255, 255, 0.035);
+  }
+  .seller-row .avatar { width: 46px; height: 46px; font-size: 22px; }
+  .seller-row .who { display: flex; flex-direction: column; min-width: 0; }
+  .seller-row .who strong { font-size: 15px; }
+  .seller-row .who span { font-size: 12px; color: var(--muted-2); }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .meta {
+    border: 1px solid var(--line-soft); border-radius: 14px; padding: 11px 13px;
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .meta span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-2); margin-bottom: 3px; }
+  .meta strong { font-size: 14px; font-weight: 650; }
+  .item-description { color: var(--muted); font-size: 15px; line-height: 1.65; }
+  .item-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+  .orders-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  .order-card {
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+    background: rgba(255, 255, 255, 0.035);
+  }
+  .order-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .order-top strong { font-size: 14px; }
+  .order-top span { color: var(--muted-2); font-size: 12px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    border: 1px solid var(--line);
+  }
+  .status-pill.pending { color: #fde68a; border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); }
+  .status-pill.accepted { color: #bbf7d0; border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+  .status-pill.declined, .status-pill.cancelled { color: #fecdd3; border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.1); }
+  .status-pill.sold { color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); background: rgba(129, 140, 248, 0.1); }
+  .order-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .order-actions .btn { min-height: 36px; font-size: 12px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 750; color: var(--muted); letter-spacing: 0.02em; }
+  .field input, .field select, .field textarea {
+    width: 100%; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.045); color: var(--text);
+    padding: 11px 13px; outline: none; transition: border-color 160ms ease, background 160ms ease;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: rgba(167, 139, 250, 0.7); background: rgba(255, 255, 255, 0.06);
+  }
+  .field textarea { min-height: 110px; resize: vertical; }
+  .field .hint { font-size: 11px; color: var(--muted-2); }
+  .field input[type="file"] { padding: 9px; }
+  .field input::placeholder { color: var(--muted-2); }
+  .preview {
+    width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line-soft); background: #0a0c12;
+    display: none; place-items: center; color: var(--muted-2); font-size: 13px;
+  }
+  .preview.show { display: grid; }
+  .preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); margin-bottom: 18px; }
+  .auth-tabs button {
+    border: 0; border-radius: 10px; padding: 10px; background: transparent;
+    color: var(--muted); font-weight: 750;
+  }
+  .auth-tabs button.active { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+  .demo-note {
+    margin-top: 16px; padding: 12px 14px; border-radius: 13px;
+    border: 1px dashed var(--line); color: var(--muted); font-size: 12px; text-align: center;
+  }
+  .demo-note code { color: var(--accent-2); }
+
+  .activity-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 90;
+    width: min(560px, 100%); background: #0b0d15;
+    border-left: 1px solid var(--line);
+    box-shadow: -30px 0 90px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column;
+    animation: slideIn 220ms ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  .activity-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 22px; border-bottom: 1px solid var(--line-soft);
+  }
+  .activity-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+  .activity-tabs { display: flex; gap: 6px; padding: 12px 22px; border-bottom: 1px solid var(--line-soft); }
+  .activity-tabs button {
+    border: 0; background: transparent; color: var(--muted-2);
+    padding: 9px 12px; border-radius: 9px; font-weight: 700; font-size: 13px;
+  }
+  .activity-tabs button.active { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .activity-body { flex: 1; overflow: auto; padding: 18px 22px 40px; }
+  .activity-section { margin-bottom: 28px; }
+  .activity-section h3 { margin: 0 0 12px; font-size: 15px; letter-spacing: -0.01em; }
+  .activity-list { display: flex; flex-direction: column; gap: 10px; }
+  .activity-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border: 1px solid var(--line-soft); border-radius: 15px; background: rgba(255, 255, 255, 0.025);
+  }
+  .activity-item img { width: 62px; height: 62px; border-radius: 11px; object-fit: cover; flex: 0 0 auto; }
+  .activity-item .info { flex: 1; min-width: 0; }
+  .activity-item .info strong { display: block; font-size: 14px; }
+  .activity-item .info span { font-size: 12px; color: var(--muted-2); }
+  .activity-item .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .activity-empty { color: var(--muted-2); font-size: 13px; padding: 20px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+    z-index: 200; padding: 12px 18px; border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(18, 20, 32, 0.96); color: var(--text);
+    box-shadow: var(--shadow); font-size: 14px;
+    opacity: 0; pointer-events: none; transition: 220ms ease;
+    max-width: min(520px, calc(100vw - 32px));
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { border-color: rgba(251, 113, 133, 0.5); background: rgba(45, 15, 24, 0.98); }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-art { min-height: 300px; }
+    .item-detail { grid-template-columns: 1fr; }
+    .item-detail .image-wrap, .item-detail .image-wrap img { min-height: 260px; }
+  }
+  @media (max-width: 720px) {
+    .topbar { flex-wrap: wrap; gap: 12px; }
+    .search-wrap { order: 3; flex-basis: 100%; max-width: none; }
+    .top-actions { margin-left: 0; }
+    .account { max-width: 170px; }
+    .hero { padding-top: 10px; }
+    .hero-art { display: none; }
+    .form-grid { grid-template-columns: 1fr; }
+    .item-info { padding: 20px; }
+    .modal { max-height: calc(100vh - 24px); }
+    .modal-backdrop { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="vex-logo" src="/brand/vex-logo.svg" width="164" height="48" alt="VEX">
+      <small>Marketplace</small>
+    </a>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="search" type="search" placeholder="Search items, sellers, or locations" autocomplete="off">
+      <button class="clear-search" id="clearSearch" type="button" aria-label="Clear search">×</button>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="sellBtn" type="button">Sell something</button>
+      <button class="account hidden" id="accountBtn" type="button"></button>
+      <button class="btn ghost" id="authBtn" type="button">Sign in</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Direct buying &amp; selling</p>
+        <h1>Sell what you love.<br><em>Find what you need.</em></h1>
+        <p>A calm, human marketplace for the things you actually want to own — from vintage cameras and mechanical keyboards to furniture, records, and the occasional lucky find.</p>
+        <div class="hero-actions">
+          <button class="btn primary" id="heroSellBtn" type="button">List an item</button>
+          <button class="btn ghost" id="heroBrowseBtn" type="button">Browse listings</button>
+        </div>
+        <div class="hero-stats">
+          <span><strong id="statItems">—</strong> active listings</span>
+          <span><strong id="statUsers">—</strong> local sellers</span>
+          <span><strong id="statOrders">—</strong> orders this month</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="float-card">
+          <div class="float-label">Now shipping</div>
+          <div class="float-row"><span class="dot"></span><span class="float-value">$248</span></div>
+          <div class="float-sub">Vintage camera · London</div>
+        </div>
+        <div class="float-card">
+          <div class="float-label">New listing</div>
+          <div class="float-value">01:42</div>
+          <div class="float-sub">Mechanical keyboard added</div>
+        </div>
+        <div class="float-card">
+          <div class="float-label">Your marketplace</div>
+          <div class="float-value" id="heroStat">—</div>
+          <div class="float-sub" id="heroSub">Sign in to track orders</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="chips" id="categoryChips" aria-label="Filter by category"></div>
+      <div class="filters">
+        <select id="statusFilter" aria-label="Listing status">
+          <option value="available">Available</option>
+          <option value="reserved">Reserved</option>
+          <option value="sold">Sold</option>
+          <option value="all">All</option>
+        </select>
+        <select id="sortFilter" aria-label="Sort listings">
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="loading" id="loading"><span class="spinner"></span><span>Loading marketplace…</span></div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="empty hidden" id="empty">
+      <h2>Nothing here yet</h2>
+      <p id="emptyText">Try a different search or list the first item in this category.</p>
+      <button class="btn primary" id="emptySellBtn" type="button">List an item</button>
+    </div>
+  </main>
+
+  <div class="activity-panel hidden" id="activityPanel" role="dialog" aria-modal="true" aria-label="Your marketplace activity">
+    <div class="activity-head">
+      <div>
+        <h2>Your activity</h2>
+        <div style="font-size:12px;color:var(--muted-2);margin-top:2px" id="activityUser">—</div>
+      </div>
+      <button class="icon-btn" id="closeActivity" type="button" aria-label="Close activity">×</button>
+    </div>
+    <div class="activity-tabs">
+      <button type="button" class="active" data-activity-tab="orders">Orders</button>
+      <button type="button" data-activity-tab="listings">My listings</button>
+    </div>
+    <div class="activity-body" id="activityBody"></div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemTitle">
+    <div class="modal" style="width:min(1000px,100%)">
+      <div class="modal-head">
+        <h2 id="itemTitle">Item</h2>
+        <button class="icon-btn" type="button" data-close="itemModal" aria-label="Close">×</button>
+      </div>
+      <div class="item-detail" id="itemDetail"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2 id="orderTitle">Request to buy</h2>
+        <button class="icon-btn" type="button" data-close="orderModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="seller-row" id="orderSeller"></div>
+        <div style="margin-top:14px">
+          <div class="field">
+            <label for="orderNote">Message to the seller <span class="hint">(optional)</span></label>
+            <textarea id="orderNote" maxlength="1000" placeholder="Add a note, preferred pickup time, or a friendly message…"></textarea>
+          </div>
+          <div class="order-actions" id="orderSummary" style="margin-top:14px"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" type="button" data-close="orderModal">Cancel</button>
+        <button class="btn primary" id="sendOrderBtn" type="button">Send request</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2 id="sellTitle">List an item</h2>
+        <button class="icon-btn" type="button" data-close="sellModal" aria-label="Close">×</button>
+      </div>
+      <form class="modal-body" id="sellForm" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="itemTitleInput">Title</label>
+            <input id="itemTitleInput" name="title" maxlength="120" required placeholder="e.g. Vintage 35mm film camera">
+          </div>
+          <div class="field full">
+            <label for="itemDescription">Description</label>
+            <textarea id="itemDescription" name="description" maxlength="5000" placeholder="Condition, what’s included, why you’re selling, and anything a buyer should know."></textarea>
+          </div>
+          <div class="field">
+            <label for="itemPrice">Price</label>
+            <input id="itemPrice" name="price" type="number" min="0.01" step="0.01" required placeholder="0.00">
+          </div>
+          <div class="field">
+            <label for="itemCondition">Condition</label>
+            <select id="itemCondition" name="condition">
+              <option value="new">New</option>
+              <option value="like_new">Like new</option>
+              <option value="good" selected>Good</option>
+              <option value="fair">Fair</option>
+              <option value="poor">Poor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="itemCategory">Category</label>
+            <select id="itemCategory" name="category">
+              <option>Electronics</option>
+              <option>Fashion</option>
+              <option>Home & living</option>
+              <option>Photography</option>
+              <option>Sports & outdoors</option>
+              <option>Art & collectibles</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="itemLocation">Location <span class="hint">(optional)</span></label>
+            <input id="itemLocation" name="location" maxlength="100" placeholder="City, country">
+          </div>
+          <div class="field full">
+            <label for="itemImage">Photo <span class="hint">(optional)</span></label>
+            <input id="itemImage" name="image" type="file" accept="image/*">
+            <div class="preview" id="imagePreview"><span>No image selected</span></div>
+          </div>
+        </div>
+        <div class="order-actions" style="margin-top:18px">
+          <button class="btn ghost" type="button" data-close="sellModal">Cancel</button>
+          <button class="btn primary" id="submitSellBtn" type="submit">Publish listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2 id="authTitle">Welcome to VEX</h2>
+        <button class="icon-btn" type="button" data-close="authModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="active" data-auth-tab="login">Log in</button>
+          <button type="button" data-auth-tab="register">Create account</button>
+        </div>
+        <form id="authForm" novalidate>
+          <div id="authLoginFields">
+            <div class="field">
+              <label for="authLogin">Email or username</label>
+              <input id="authLogin" name="login" autocomplete="username" required>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="authPassword">Password</label>
+              <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div id="authRegisterFields" hidden>
+            <div class="field">
+              <label for="authUsername">Username</label>
+              <input id="authUsername" name="username" autocomplete="username" required>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="authEmail">Email</label>
+              <input id="authEmail" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="authDisplayName">Display name</label>
+              <input id="authDisplayName" name="displayName" maxlength="40">
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="authAge">Age</label>
+              <input id="authAge" name="age" type="number" min="13" max="120" required>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="authPasswordReg">Password <span class="hint">(8+ characters)</span></label>
+              <input id="authPasswordReg" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+          </div>
+          <div class="order-actions" style="margin-top:18px">
+            <button class="btn primary full" id="authSubmit" type="submit">Log in</button>
+          </div>
+        </form>
+        <div class="demo-note">Demo account: <code>maya</code> / <code>demo123</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  const state = {
+    user: null,
+    items: [],
+    orders: [],
+    listings: [],
+    selected: null,
+    activityTab: 'orders',
+    activityOpen: false,
+    editingItem: null,
+    orderItem: null,
+    authMode: 'login'
+  };
+
+  const el = {
+    grid: $('#grid'),
+    empty: $('#empty'),
+    emptyText: $('#emptyText'),
+    loading: $('#loading'),
+    search: $('#search'),
+    clearSearch: $('#clearSearch'),
+    categoryChips: $('#categoryChips'),
+    statusFilter: $('#statusFilter'),
+    sortFilter: $('#sortFilter'),
+    authBtn: $('#authBtn'),
+    accountBtn: $('#accountBtn'),
+    sellBtn: $('#sellBtn'),
+    heroSellBtn: $('#heroSellBtn'),
+    heroBrowseBtn: $('#heroBrowseBtn'),
+    heroStat: $('#heroStat'),
+    heroSub: $('#heroSub'),
+    statItems: $('#statItems'),
+    statUsers: $('#statUsers'),
+    statOrders: $('#statOrders'),
+    activityPanel: $('#activityPanel'),
+    activityUser: $('#activityUser'),
+    activityBody: $('#activityBody'),
+    itemModal: $('#itemModal'),
+    itemDetail: $('#itemDetail'),
+    itemTitle: $('#itemTitle'),
+    orderModal: $('#orderModal'),
+    orderSeller: $('#orderSeller'),
+    orderNote: $('#orderNote'),
+    orderSummary: $('#orderSummary'),
+    sendOrderBtn: $('#sendOrderBtn'),
+    sellModal: $('#sellModal'),
+    sellForm: $('#sellForm'),
+    sellTitle: $('#sellTitle'),
+    submitSellBtn: $('#submitSellBtn'),
+    itemTitleInput: $('#itemTitleInput'),
+    itemDescription: $('#itemDescription'),
+    itemPrice: $('#itemPrice'),
+    itemCondition: $('#itemCondition'),
+    itemCategory: $('#itemCategory'),
+    itemLocation: $('#itemLocation'),
+    itemImage: $('#itemImage'),
+    imagePreview: $('#imagePreview'),
+    authModal: $('#authModal'),
+    authForm: $('#authForm'),
+    authLoginFields: $('#authLoginFields'),
+    authRegisterFields: $('#authRegisterFields'),
+    authLogin: $('#authLogin'),
+    authPassword: $('#authPassword'),
+    authUsername: $('#authUsername'),
+    authEmail: $('#authEmail'),
+    authDisplayName: $('#authDisplayName'),
+    authAge: $('#authAge'),
+    authPasswordReg: $('#authPasswordReg'),
+    authSubmit: $('#authSubmit'),
+    toast: $('#toast')
+  };
+
+  const currency = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+
+  function money(value, currencyCode = 'USD') {
+    const code = currencyCode && /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'USD';
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code, maximumFractionDigits: 2 }).format(Number(value) || 0);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+
+  function titleCase(value) {
+    return String(value || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function conditionLabel(value) {
+    return String(value || 'good').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function statusLabel(value) {
+    return String(value || 'available').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function statusPill(value) {
+    return `<span class="status-pill ${escapeHtml(value)}">${escapeHtml(statusLabel(value))}</span>`;
+  }
+
+  function toast(message, type = 'success') {
+    el.toast.textContent = message;
+    el.toast.className = `toast show ${type === 'error' ? 'error' : ''}`;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { el.toast.className = 'toast'; }, 3600);
+  }
+
+  async function api(path, options = {}) {
+    const opts = { credentials: 'same-origin', ...options };
+    if (opts.body && !(opts.body instanceof FormData) && !(opts.body instanceof Blob)) {
+      opts.headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      opts.body = JSON.stringify(opts.body);
+    }
+    const res = await fetch(path, opts);
+    let data = {};
+    try { data = await res.json(); } catch (_) { /* ignore */ }
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      err.code = data.code;
+      throw err;
+    }
+    return data;
+  }
+
+  function avatarHtml(user, size = '') {
+    return `<span class="avatar" style="${size ? `width:${size};height:${size};font-size:${Number(size) / 2}px` : ''}">${escapeHtml(user?.emoji || '✨')}</span>`;
+  }
+
+  function itemImage(item) {
+    return item?.imageUrl ? item.imageUrl : 'https://picsum.photos/seed/vex-item/900/675';
+  }
+
+  function formatDate(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+  }
+
+  function relativeTime(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  }
+
+  function updateHeader() {
+    const user = state.user;
+    if (user) {
+      el.authBtn.classList.add('hidden');
+      el.accountBtn.classList.remove('hidden');
+      el.accountBtn.innerHTML = `${avatarHtml(user)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(user.displayName || user.username)}</span>`;
+      el.accountBtn.title = 'Open your marketplace activity';
+      el.sellBtn.textContent = 'Sell something';
+      el.heroStat.textContent = user.displayName || user.username;
+      el.heroSub.textContent = 'Track your orders and listings';
+      el.activityUser.textContent = `${user.displayName || user.username} · @${user.username}`;
+      document.body.dataset.authenticated = 'true';
+    } else {
+      el.authBtn.classList.remove('hidden');
+      el.accountBtn.classList.add('hidden');
+      el.accountBtn.innerHTML = '';
+      el.sellBtn.textContent = 'Sell something';
+      el.heroStat.textContent = '—';
+      el.heroSub.textContent = 'Sign in to track orders';
+      document.body.dataset.authenticated = 'false';
+    }
+  }
+
+  function renderChips() {
+    const categories = ['All', 'Electronics', 'Fashion', 'Home & living', 'Photography', 'Sports & outdoors', 'Art & collectibles', 'Other'];
+    el.categoryChips.innerHTML = categories.map((c) => {
+      const active = (c === 'All' ? !state.category || state.category === 'all' : state.category === c);
+      return `<button type="button" class="chip ${active ? 'active' : ''}" data-category="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+    }).join('');
+  }
+
+  function currentCategory() {
+    const active = $('.chip.active', el.categoryChips);
+    if (!active) return 'all';
+    const text = active.textContent;
+    return text === 'All' ? 'all' : text;
+  }
+
+  function renderListings() {
+    const items = state.items;
+    if (!items.length) {
+      el.grid.innerHTML = '';
+      el.empty.classList.remove('hidden');
+      el.emptyText.textContent = state.items.length === 0
+        ? 'No listings match this filter. Try another search or category.'
+        : 'No listings here yet. Be the first to list something.';
+      return;
+    }
+    el.empty.classList.add('hidden');
+    el.grid.innerHTML = items.map((item) => `
+      <article class="card">
+        <button class="card-open" type="button" data-open-item="${escapeHtml(item.id)}" aria-label="Open ${escapeHtml(item.title)}">
+          <div class="thumb">
+            <img src="${escapeHtml(itemImage(item))}" alt="${escapeHtml(item.title)}" loading="lazy">
+            <span class="cond-badge">${escapeHtml(conditionLabel(item.condition))}</span>
+            <span class="status-badge ${escapeHtml(item.status)}">${escapeHtml(statusLabel(item.status))}</span>
+          </div>
+          <div class="card-body">
+            <h3>${escapeHtml(item.title)}</h3>
+            <div class="card-meta">${escapeHtml(item.seller?.displayName || item.seller?.username || 'Seller')}${item.location ? ' · ' + escapeHtml(item.location) : ''}</div>
+            <div class="price-row">
+              <div class="price">${money(item.price, item.currency)}</div>
+              <div class="card-cta">View →</div>
+            </div>
+          </div>
+        </button>
+        <button class="fav-btn ${item.isFavorite ? 'on' : ''}" type="button" data-fav="${escapeHtml(item.id)}" aria-label="Favorite ${escapeHtml(item.title)}" aria-pressed="${item.isFavorite ? 'true' : 'false'}">${item.isFavorite ? '♥' : '♡'}</button>
+      </article>
+    `).join('');
+  }
+
+  async function loadItems() {
+    const params = new URLSearchParams();
+    const status = el.statusFilter.value;
+    if (status) params.set('status', status);
+    const q = el.search.value.trim();
+    if (q) params.set('q', q);
+    const category = currentCategory();
+    if (category && category !== 'all') params.set('category', category);
+    params.set('limit', '60');
+    const sort = el.sortFilter.value;
+    const data = await api(`/api/marketplace?${params.toString()}`);
+    let items = data.items || [];
+    if (sort === 'price_asc') items = [...items].sort((a, b) => a.price - b.price);
+    if (sort === 'price_desc') items = [...items].sort((a, b) => b.price - a.price);
+    state.items = items;
+    renderListings();
+  }
+
+  async function refresh() {
+    try {
+      el.loading.classList.remove('hidden');
+      await loadItems();
+      updateStats();
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      el.loading.classList.add('hidden');
+    }
+  }
+
+  async function updateStats() {
+    try {
+      const data = await api('/api/marketplace?status=all&limit=100');
+      el.statItems.textContent = data.items?.length || 0;
+    } catch (_) { /* ignore */ }
+    try {
+      const data = await api('/api/stats').catch(() => null);
+      if (data && typeof data.users === 'number') el.statUsers.textContent = data.users;
+    } catch (_) { /* ignore */ }
+    try {
+      const data = await api('/api/marketplace/orders').catch(() => null);
+      if (data && data.count) el.statOrders.textContent = data.count;
+    } catch (_) { /* ignore */ }
+  }
+
+  function openModal(id) {
+    $('#' + id).classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    $('#' + id).classList.add('hidden');
+    if (!$('.modal-backdrop:not(.hidden)') && !$('.activity-panel:not(.hidden)')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  function closeAllModals() {
+    $$('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+    $('.activity-panel').classList.add('hidden');
+    state.activityOpen = false;
+    document.body.style.overflow = '';
+  }
+
+  function openAuth(mode = 'login') {
+    state.authMode = mode;
+    $('#authTitle').textContent = mode === 'register' ? 'Create your account' : 'Welcome to VEX';
+    $('#authSubmit').textContent = mode === 'register' ? 'Create account' : 'Log in';
+    $('#authLoginFields').hidden = mode !== 'login';
+    $('#authRegisterFields').hidden = mode !== 'register';
+    $$('.auth-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.authTab === mode));
+    openModal('authModal');
+    setTimeout(() => (mode === 'register' ? $('#authUsername') : $('#authLogin'))?.focus(), 50);
+  }
+
+  function setAuthTab(mode) {
+    state.authMode = mode;
+    $('#authTitle').textContent = mode === 'register' ? 'Create your account' : 'Welcome to VEX';
+    $('#authSubmit').textContent = mode === 'register' ? 'Create account' : 'Log in';
+    $('#authLoginFields').hidden = mode !== 'login';
+    $('#authRegisterFields').hidden = mode !== 'register';
+    $$('.auth-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.authTab === mode));
+  }
+
+  function openItem(id) {
+    state.selected = id;
+    $('#itemDetail').innerHTML = '<div class="loading"><span class="spinner"></span><span>Loading item…</span></div>';
+    openModal('itemModal');
+    api(`/api/marketplace/${id}`)
+      .then((data) => {
+        state.selected = data.item.id;
+        renderItemDetail(data.item);
+      })
+      .catch((err) => {
+        $('#itemDetail').innerHTML = `<div class="empty"><h2>Could not load item</h2><p>${escapeHtml(err.message)}</p></div>`;
+      });
+  }
+
+  function renderItemDetail(item) {
+    state.selected = item.id;
+    document.body.dataset.selectedId = item.id;
+    const isOwner = state.user?.id === item.sellerId;
+    const available = item.status === 'available';
+    const seller = item.seller || {};
+    const orders = item.orders || [];
+    const myOrder = state.orders.find((o) => o.itemId === item.id && (state.user?.id === o.buyerId || state.user?.id === o.sellerId)) || null;
+
+    const actionHtml = isOwner
+      ? `
+        <button class="btn primary" type="button" data-edit-item="${escapeHtml(item.id)}">Edit listing</button>
+        <button class="btn ${item.status === 'sold' ? 'ghost' : 'danger'}" type="button" data-toggle-sold="${escapeHtml(item.id)}">${item.status === 'sold' ? 'Mark available' : 'Mark as sold'}</button>
+        <button class="btn ghost" type="button" data-delete-item="${escapeHtml(item.id)}">Delete listing</button>
+      `
+      : available
+        ? `<button class="btn primary" type="button" data-order-item="${escapeHtml(item.id)}">Request to buy</button>`
+        : `<button class="btn ghost" type="button" disabled>${statusLabel(item.status)}</button>`;
+
+    const ordersHtml = orders.length ? `
+      <div style="margin-top:24px;border-top:1px solid var(--line-soft);padding-top:20px">
+        <h3 style="margin:0 0 12px;font-size:18px">Orders on this listing</h3>
+        <div class="orders-list">
+          ${orders.map((o) => `
+            <div class="order-card">
+              <div class="order-top">
+                <strong>${escapeHtml(o.buyer?.displayName || 'Buyer')}</strong>
+                <div>${statusPill(o.status)}</div>
+              </div>
+              <div class="order-top">
+                <span>${money(o.amount, o.currency)} · ${escapeHtml(formatDate(o.createdAt))}</span>
+                <button class="btn small ghost" type="button" data-open-item="${escapeHtml(item.id)}">View item</button>
+              </div>
+              ${o.note ? `<p style="margin:8px 0 0;color:var(--muted);font-size:13px">“${escapeHtml(o.note)}”</p>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    $('#itemDetail').innerHTML = `
+      <div class="image-wrap">
+        <img src="${escapeHtml(itemImage(item))}" alt="${escapeHtml(item.title)}">
+      </div>
+      <div class="item-info">
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="status-pill ${escapeHtml(item.status)}">${escapeHtml(statusLabel(item.status))}</span>
+            <span class="status-pill">${escapeHtml(conditionLabel(item.condition))}</span>
+            <span class="status-pill">${escapeHtml(item.category)}</span>
+          </div>
+          <h2>${escapeHtml(item.title)}</h2>
+          <div class="item-price">${money(item.price, item.currency)} <small>${item.currency || 'USD'}</small></div>
+        </div>
+        <div class="seller-row">
+          ${avatarHtml(seller)}
+          <div class="who">
+            <strong>${escapeHtml(seller.displayName || seller.username || 'Seller')}</strong>
+            <span>@${escapeHtml(seller.username || 'user')}${item.location ? ' · ' + escapeHtml(item.location) : ''}</span>
+          </div>
+          <button class="btn small ghost" type="button" data-fav="${escapeHtml(item.id)}">${item.isFavorite ? '♥ Favorited' : '♡ Favorite'}</button>
+        </div>
+        <div class="meta-grid">
+          <div class="meta"><span>Condition</span><strong>${escapeHtml(conditionLabel(item.condition))}</strong></div>
+          <div class="meta"><span>Category</span><strong>${escapeHtml(item.category)}</strong></div>
+          <div class="meta"><span>Location</span><strong>${escapeHtml(item.location || 'Not specified')}</strong></div>
+          <div class="meta"><span>Listed</span><strong>${escapeHtml(relativeTime(item.createdAt))}</strong></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:16px">About this item</h3>
+          <p class="item-description">${escapeHtml(item.description || 'No description was provided.')}</p>
+        </div>
+        ${ordersHtml}
+        <div class="item-actions">
+          ${actionHtml}
+          <button class="btn ghost" type="button" data-fav="${escapeHtml(item.id)}">${item.isFavorite ? '♥ Favorited' : '♡ Favorite'}</button>
+          ${myOrder ? `<span class="status-pill ${escapeHtml(myOrder.status)}">Your order: ${escapeHtml(statusLabel(myOrder.status))}</span>` : ''}
+        </div>
+      </div>
+    `;
+
+    // Wire the dynamic buttons.
+    $$('[data-edit-item]', $('#itemDetail')).forEach((b) => b.addEventListener('click', () => openSell('edit', item)));
+    $$('[data-toggle-sold]', $('#itemDetail')).forEach((b) => b.addEventListener('click', async () => {
+      const next = item.status === 'sold' ? 'available' : 'sold';
+      try {
+        await api(`/api/marketplace/${item.id}`, { method: 'PATCH', body: { status: next } });
+        toast(next === 'sold' ? 'Listing marked as sold.' : 'Listing is available again.');
+        await refresh();
+        openItem(item.id);
+      } catch (err) { toast(err.message, 'error'); }
+    }));
+    $$('[data-delete-item]', $('#itemDetail')).forEach((b) => b.addEventListener('click', async () => {
+      if (!window.confirm('Delete this listing? Orders and favorites will be removed.')) return;
+      try {
+        await api(`/api/marketplace/${item.id}`, { method: 'DELETE' });
+        toast('Listing deleted.');
+        closeModal('itemModal');
+        await refresh();
+        openActivity();
+      } catch (err) { toast(err.message, 'error'); }
+    }));
+    $$('[data-order-item]', $('#itemDetail')).forEach((b) => b.addEventListener('click', () => openOrder(item)));
+    $$('[data-fav]', $('#itemDetail')).forEach((b) => b.addEventListener('click', () => toggleFavorite(item)));
+  }
+
+  function openOrder(item) {
+    state.orderItem = item;
+    $('#orderSeller').innerHTML = `${avatarHtml(item.seller)}<div class="who"><strong>${escapeHtml(item.seller?.displayName || 'Seller')}</strong><span>@${escapeHtml(item.seller?.username || 'user')}</span></div>`;
+    $('#orderNote').value = '';
+    $('#orderSummary').innerHTML = `
+      <div class="meta" style="flex:1;min-width:180px"><span>Item</span><strong>${escapeHtml(item.title)}</strong></div>
+      <div class="meta" style="flex:1;min-width:180px"><span>Price</span><strong>${money(item.price, item.currency)}</strong></div>
+    `;
+    openModal('orderModal');
+    setTimeout(() => $('#orderNote').focus(), 50);
+  }
+
+  async function toggleFavorite(item) {
+    if (!state.user) { openAuth(); return; }
+    try {
+      const data = await api(`/api/marketplace/${item.id}/favorite`, {
+        method: 'POST',
+        body: { favorite: !item.isFavorite }
+      });
+      item.isFavorite = data.favorite;
+      item.favoriteCount = data.favoriteCount;
+      if (state.selected === item.id) renderItemDetail(item);
+      renderListings();
+      toast(data.favorite ? 'Added to favorites.' : 'Removed from favorites.');
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  async function submitOrder() {
+    if (!state.orderItem) return;
+    if (!state.user) { closeModal('orderModal'); openAuth(); return; }
+    const note = $('#orderNote').value.trim();
+    try {
+      await api(`/api/marketplace/${state.orderItem.id}/order`, { method: 'POST', body: { note } });
+      closeModal('orderModal');
+      toast('Order request sent. The seller can accept or decline it.');
+      await refresh();
+      if (state.activityOpen) await loadActivity();
+      openItem(state.orderItem.id);
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Could not read that file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function previewImage(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      $('#imagePreview').classList.add('show');
+      $('#imagePreview').innerHTML = `<img src="${escapeHtml(String(reader.result))}" alt="Selected listing photo">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openSell(mode = 'create', item = null) {
+    if (!state.user) { openAuth(); return; }
+    state.editingItem = mode === 'edit' ? item : null;
+    $('#sellTitle').textContent = mode === 'edit' ? 'Edit listing' : 'List an item';
+    $('#submitSellBtn').textContent = mode === 'edit' ? 'Save changes' : 'Publish listing';
+    $('#itemImage').value = '';
+    $('#imagePreview').classList.remove('show');
+    $('#imagePreview').textContent = 'No image selected';
+    if (mode === 'edit' && item) {
+      $('#itemTitleInput').value = item.title;
+      $('#itemDescription').value = item.description || '';
+      $('#itemPrice').value = String(item.price);
+      $('#itemCondition').value = item.condition;
+      $('#itemCategory').value = item.category;
+      $('#itemLocation').value = item.location || '';
+      if (item.imageUrl) {
+        $('#imagePreview').classList.add('show');
+        $('#imagePreview').innerHTML = `<img src="${escapeHtml(itemImage(item))}" alt="Current listing photo">`;
+      }
+    } else {
+      $('#sellForm').reset();
+      $('#itemCondition').value = 'good';
+      $('#itemCategory').value = 'Other';
+      $('#imagePreview').textContent = 'No image selected';
+    }
+    openModal('sellModal');
+  }
+
+  async function handleSellSubmit(event) {
+    event.preventDefault();
+    if (!state.user) { openAuth(); return; }
+    const title = $('#itemTitleInput').value.trim();
+    const description = $('#itemDescription').value.trim();
+    const price = Number($('#itemPrice').value);
+    const condition = $('#itemCondition').value;
+    const category = $('#itemCategory').value;
+    const location = $('#itemLocation').value.trim();
+    if (title.length < 2) { toast('Enter a title of at least 2 characters.', 'error'); return; }
+    if (!Number.isFinite(price) || price <= 0) { toast('Enter a price greater than zero.', 'error'); return; }
+    const file = $('#itemImage').files?.[0];
+    let imageUrl = state.editingItem?.imageUrl || '';
+    if (file) {
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const upload = await api('/api/upload', { method: 'POST', body: { dataUrl, name: file.name } });
+        imageUrl = upload.url;
+      } catch (err) { toast(err.message, 'error'); return; }
+    }
+    const body = { title, description, price, condition, category, location, imageUrl };
+    const editingId = state.editingItem?.id || null;
+    let created = null;
+    try {
+      if (editingId) {
+        await api(`/api/marketplace/${editingId}`, { method: 'PATCH', body });
+        toast('Listing updated.');
+      } else {
+        created = await api('/api/marketplace', { method: 'POST', body });
+        toast('Listing published.');
+      }
+      closeModal('sellModal');
+      state.editingItem = null;
+      await refresh();
+      if (state.activityOpen) await loadActivity();
+      const itemId = editingId || created?.id || null;
+      if (itemId) openItem(itemId);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function loadActivity() {
+    if (!state.user) return;
+    try {
+      const [orders, listings] = await Promise.all([
+        api('/api/marketplace/orders'),
+        api('/api/marketplace?mine=1&status=all&limit=100')
+      ]);
+      state.orders = orders.orders || [];
+      state.listings = listings.items || [];
+      renderActivity();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function renderActivity() {
+    if (!state.user) return;
+    el.activityBody.innerHTML = '';
+    if (state.activityTab === 'orders') {
+      const orders = state.orders;
+      el.activityBody.innerHTML = `
+        <div class="activity-section">
+          <h3>Orders &amp; requests</h3>
+          ${orders.length ? `<div class="activity-list">${orders.map((o) => {
+            const isSeller = o.role === 'seller';
+            return `
+              <div class="activity-item">
+                <img src="${escapeHtml(itemImage(o.item))}" alt="">
+                <div class="info">
+                  <strong>${escapeHtml(o.item?.title || 'Listing')}</strong>
+                  <span>${isSeller ? 'Sale request' : 'Purchase request'} · ${escapeHtml(statusLabel(o.status))} · ${money(o.amount, o.currency)}</span>
+                </div>
+                <div class="actions">
+                  ${o.canAccept ? `<button class="btn small primary" data-order-action="accept" data-order-id="${escapeHtml(o.id)}">Accept</button>` : ''}
+                  ${o.canDecline ? `<button class="btn small danger" data-order-action="decline" data-order-id="${escapeHtml(o.id)}">Decline</button>` : ''}
+                  ${o.canCancel ? `<button class="btn small ghost" data-order-action="cancel" data-order-id="${escapeHtml(o.id)}">Cancel</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}</div>` : '<div class="activity-empty">No orders yet. Buy something or list an item to get started.</div>'}
+        </div>
+        <div class="activity-section">
+          <h3>Quick actions</h3>
+          <div class="order-actions">
+            <button class="btn primary" id="activitySellBtn" type="button">List an item</button>
+            <button class="btn ghost" id="activityRefreshBtn" type="button">Refresh</button>
+          </div>
+        </div>
+      `;
+      $('#activitySellBtn').addEventListener('click', () => openSell('create'));
+      $('#activityRefreshBtn').addEventListener('click', loadActivity);
+      $$('[data-order-action]', el.activityBody).forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await api(`/api/marketplace/orders/${btn.dataset.orderId}/${btn.dataset.orderAction}`, { method: 'POST', body: {} });
+            toast('Order updated.');
+            await loadActivity();
+            await refresh();
+          } catch (err) { toast(err.message, 'error'); }
+        });
+      });
+    } else {
+      const listings = state.listings;
+      el.activityBody.innerHTML = `
+        <div class="activity-section">
+          <h3>Your listings</h3>
+          ${listings.length ? `<div class="activity-list">${listings.map((item) => `
+            <div class="activity-item">
+              <img src="${escapeHtml(itemImage(item))}" alt="">
+              <div class="info">
+                <strong>${escapeHtml(item.title)}</strong>
+                <span>${money(item.price, item.currency)} · ${escapeHtml(statusLabel(item.status))} · ${escapeHtml(conditionLabel(item.condition))}</span>
+              </div>
+              <div class="actions">
+                <button class="btn small ghost" data-open-item="${escapeHtml(item.id)}">View</button>
+                <button class="btn small ghost" data-edit-item="${escapeHtml(item.id)}">Edit</button>
+                <button class="btn small danger" data-toggle-sold="${escapeHtml(item.id)}">${item.status === 'sold' ? 'Available' : 'Sold'}</button>
+              </div>
+            </div>
+          `).join('')}</div>` : '<div class="activity-empty">You have no listings yet. Publish your first item.</div>'}
+        </div>
+        <div class="activity-section">
+          <h3>Quick actions</h3>
+          <div class="order-actions">
+            <button class="btn primary" id="activitySellBtn2" type="button">List an item</button>
+          </div>
+        </div>
+      `;
+      $('#activitySellBtn2').addEventListener('click', () => openSell('create'));
+      $$('[data-open-item]', el.activityBody).forEach((b) => b.addEventListener('click', () => openItem(b.dataset.openItem)));
+      $$('[data-edit-item]', el.activityBody).forEach((b) => {
+        const item = state.listings.find((i) => i.id === b.dataset.editItem);
+        if (item) b.addEventListener('click', () => openSell('edit', item));
+      });
+      $$('[data-toggle-sold]', el.activityBody).forEach((b) => b.addEventListener('click', async () => {
+        const item = state.listings.find((i) => i.id === b.dataset.toggleSold);
+        if (!item) return;
+        const next = item.status === 'sold' ? 'available' : 'sold';
+        try {
+          await api(`/api/marketplace/${item.id}`, { method: 'PATCH', body: { status: next } });
+          toast(next === 'sold' ? 'Listing marked as sold.' : 'Listing is available again.');
+          await loadActivity();
+          await refresh();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+    }
+  }
+
+  function openActivity() {
+    if (!state.user) { openAuth(); return; }
+    state.activityOpen = true;
+    el.activityPanel.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    loadActivity();
+  }
+
+  function closeActivity() {
+    state.activityOpen = false;
+    el.activityPanel.classList.add('hidden');
+    if (!$('.modal-backdrop:not(.hidden)')) document.body.style.overflow = '';
+  }
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    const mode = state.authMode;
+    try {
+      if (mode === 'login') {
+        const data = await api('/api/auth/login', {
+          method: 'POST',
+          body: { login: $('#authLogin').value.trim(), password: $('#authPassword').value }
+        });
+        applyUser(data.user);
+        closeModal('authModal');
+        toast(`Welcome back, ${data.user.displayName || data.user.username}.`);
+        await refresh();
+        openActivity();
+      } else {
+        const data = await api('/api/auth/register', {
+          method: 'POST',
+          body: {
+            username: $('#authUsername').value.trim(),
+            email: $('#authEmail').value.trim(),
+            password: $('#authPasswordReg').value,
+            displayName: $('#authDisplayName').value.trim(),
+            age: Number($('#authAge').value)
+          }
+        });
+        applyUser(data.user);
+        closeModal('authModal');
+        toast('Account created. Welcome to VEX.');
+        await refresh();
+        openActivity();
+      }
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  function applyUser(user) {
+    state.user = user;
+    updateHeader();
+  }
+
+  async function loadMe() {
+    try {
+      const data = await api('/api/auth/me');
+      applyUser(data.user);
+    } catch (_) {
+      state.user = null;
+      updateHeader();
+    }
+  }
+
+  function bindEvents() {
+    $('#categoryChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-category]');
+      if (!chip) return;
+      $$('.chip', el.categoryChips).forEach((c) => c.classList.toggle('active', c === chip));
+      loadItems().catch((err) => toast(err.message, 'error'));
+    });
+    el.search.addEventListener('input', () => {
+      el.clearSearch.classList.toggle('show', el.search.value.length > 0);
+      clearTimeout(bindEvents._searchTimer);
+      bindEvents._searchTimer = setTimeout(() => loadItems().catch((err) => toast(err.message, 'error')), 250);
+    });
+    el.clearSearch.addEventListener('click', () => {
+      el.search.value = '';
+      el.clearSearch.classList.remove('show');
+      loadItems().catch((err) => toast(err.message, 'error'));
+    });
+    el.statusFilter.addEventListener('change', () => loadItems().catch((err) => toast(err.message, 'error')));
+    el.sortFilter.addEventListener('change', () => loadItems().catch((err) => toast(err.message, 'error')));
+
+    el.sellBtn.addEventListener('click', () => openSell('create'));
+    el.heroSellBtn.addEventListener('click', () => openSell('create'));
+    el.heroBrowseBtn.addEventListener('click', () => {
+      el.statusFilter.value = 'available';
+      loadItems().catch((err) => toast(err.message, 'error'));
+      window.scrollTo({ top: 240, behavior: 'smooth' });
+    });
+    el.authBtn.addEventListener('click', () => openAuth('login'));
+    el.accountBtn.addEventListener('click', openActivity);
+    $('#closeActivity').addEventListener('click', closeActivity);
+    $$('.activity-tabs button').forEach((b) => b.addEventListener('click', () => {
+      state.activityTab = b.dataset.activityTab;
+      $$('.activity-tabs button').forEach((x) => x.classList.toggle('active', x === b));
+      renderActivity();
+    }));
+    $('#emptySellBtn').addEventListener('click', () => openSell('create'));
+
+    $$('[data-close]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    $$('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('mousedown', (e) => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.activityOpen) closeActivity();
+        else closeAllModals();
+      }
+    });
+
+    $$('.auth-tabs button').forEach((b) => b.addEventListener('click', () => setAuthTab(b.dataset.authTab)));
+    el.authForm.addEventListener('submit', submitAuth);
+    $('#demoLogin')?.addEventListener('click', async () => {
+      $('#authLogin').value = 'maya';
+      $('#authPassword').value = 'demo123';
+      el.authForm.requestSubmit();
+    });
+    el.sellForm.addEventListener('submit', handleSellSubmit);
+    $('#sendOrderBtn').addEventListener('click', submitOrder);
+    el.itemImage.addEventListener('change', () => {
+      const file = el.itemImage.files?.[0];
+      if (file) previewImage(file);
+      else {
+        $('#imagePreview').classList.remove('show');
+        $('#imagePreview').textContent = 'No image selected';
+      }
+    });
+
+    el.grid.addEventListener('click', (e) => {
+      const open = e.target.closest('[data-open-item]');
+      if (open) { openItem(open.dataset.openItem); return; }
+      const fav = e.target.closest('[data-fav]');
+      if (fav) {
+        const item = state.items.find((i) => i.id === fav.dataset.fav);
+        if (item) toggleFavorite(item);
+      }
+    });
+
+    el.itemDetail.addEventListener('click', (e) => {
+      const open = e.target.closest('[data-open-item]');
+      if (open) { openItem(open.dataset.openItem); return; }
+    });
+  }
+
+  async function init() {
+    bindEvents();
+    renderChips();
+    updateHeader();
+    await loadMe();
+    await refresh();
+    // Stats that do not require the full list.
+    try {
+      const data = await api('/api/stats').catch(() => null);
+      if (data) {
+        el.statItems.textContent = data.listings ?? data.items ?? '—';
+        el.statUsers.textContent = data.users ?? '—';
+        el.statOrders.textContent = data.orders ?? '—';
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

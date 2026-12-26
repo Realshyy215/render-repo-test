@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: vex-demo
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.x
+      - key: DB_PATH
+        value: /tmp/vex.sqlite
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
+      - key: SEED_DEMO
+        value: "1"

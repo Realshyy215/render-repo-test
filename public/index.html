@@ -1,0 +1,3339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEX — Social Discovery</title>
+<link rel="icon" type="image/svg+xml" href="/brand/vex-mark.svg">
+<style>
+  :root {
+    --bg: #08070f;
+    --panel: rgba(255,255,255,.055);
+    --panel-strong: rgba(255,255,255,.09);
+    --line: rgba(255,255,255,.12);
+    --text: #f6f3ff;
+    --muted: #a9a3bd;
+    --accent: #ff5c8a;
+    --accent-2: #8b5cf6;
+    --green: #45d6a4;
+    --radius: 22px;
+    --shadow: 0 24px 80px rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+  .kicker {
+    margin: 0 0 8px;
+    color: #ff9bbf;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: transform .16s ease, background .16s ease, border-color .16s ease, opacity .16s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:active { transform: translateY(1px) scale(.99); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #b34dff);
+    color: white;
+    box-shadow: 0 12px 30px rgba(255,92,138,.22);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-ghost {
+    background: rgba(255,255,255,.06);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.11); }
+  .btn-danger { background: rgba(255,92,138,.14); border-color: rgba(255,92,138,.35); color: #ffd7e2; }
+  .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 11px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: inline-grid; place-items: center;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.12); }
+
+  /* Auth */
+  .auth-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px;
+    background:
+      radial-gradient(900px 600px at 12% 10%, rgba(255,92,138,.20), transparent 60%),
+      radial-gradient(900px 700px at 90% 0%, rgba(139,92,246,.22), transparent 60%),
+      #08070f;
+  }
+  .auth-card {
+    width: min(1000px, 100%);
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    border: 1px solid var(--line);
+    border-radius: 34px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: rgba(18,16,30,.82);
+    backdrop-filter: blur(22px);
+  }
+  .auth-brand-panel {
+    padding: 48px 42px;
+    background:
+      linear-gradient(160deg, rgba(255,92,138,.16), transparent 45%),
+      linear-gradient(220deg, rgba(139,92,246,.20), transparent 60%);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .brand { flex: 0 0 auto; }
+  .vex-logo { display: block; width: auto; height: 46px; }
+  .auth-brand-panel h1 {
+    font-size: clamp(38px, 4.4vw, 60px);
+    line-height: 1.01;
+    letter-spacing: -.055em;
+    margin: 0 0 18px;
+  }
+  .auth-brand-panel h1 em { color: #ff9bbf; font-style: normal; }
+  .auth-brand-panel p { color: var(--muted); max-width: 440px; font-size: 16px; }
+  .auth-proof { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+  .proof-pill {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.055);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: #d9d4e8;
+  }
+  .auth-form-panel { padding: 48px 42px; }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(255,255,255,.055);
+    border: 1px solid var(--line);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+  .auth-tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  .auth-tabs button.active { background: rgba(255,255,255,.11); color: var(--text); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 7px; color: #d8d3e8; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: rgba(0,0,0,.22);
+    color: var(--text);
+    border-radius: 13px;
+    padding: 12px 13px;
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: rgba(255,92,138,.7);
+    box-shadow: 0 0 0 3px rgba(255,92,138,.12);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .auth-error {
+    display: none;
+    background: rgba(255,92,138,.12);
+    border: 1px solid rgba(255,92,138,.35);
+    color: #ffd9e3;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+  }
+  .auth-error.show { display: block; }
+  .demo-note {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .demo-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* App shell */
+  .app-screen { min-height: 100vh; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(8,7,15,.78);
+    backdrop-filter: blur(18px);
+  }
+  .topbar .vex-logo { height: 30px; }
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid var(--line);
+    padding: 5px;
+    border-radius: 15px;
+  }
+  .tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .tabs button.active { background: rgba(255,255,255,.12); color: var(--text); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #b9f5df;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(69,214,164,.25);
+    background: rgba(69,214,164,.08);
+    border-radius: 999px;
+    padding: 7px 11px;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(69,214,164,.15);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(69,214,164,.04); } }
+  .me-chip {
+    display: flex; align-items: center; gap: 9px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.055);
+    border-radius: 999px;
+    padding: 5px 11px 5px 5px;
+  }
+  .avatar-sm {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 15px;
+    background: var(--avatar, #8b5cf6);
+    color: #12101b;
+    font-weight: 800;
+  }
+  .me-chip strong { font-size: 13px; display: block; line-height: 1.1; }
+  .me-chip span { font-size: 11px; color: var(--muted); display: block; line-height: 1.1; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 30px 28px 80px; }
+  .view { display: none; }
+  .view.active { display: block; animation: viewIn .24s ease; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 6px 0 24px;
+  }
+  .page-head h1 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -.045em; }
+  .page-head p { margin: 8px 0 0; color: var(--muted); max-width: 650px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .filter {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.045);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .filter.active { background: rgba(255,92,138,.14); border-color: rgba(255,92,138,.42); color: #ffd8e4; }
+  .filter:hover { color: var(--text); }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .profile-card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025)),
+      rgba(255,255,255,.025);
+    overflow: hidden;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .profile-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.22); }
+  .profile-card::after {
+    content: "";
+    position: absolute; width: 220px; height: 220px; right: -90px; top: -110px;
+    background: radial-gradient(circle, var(--glow, rgba(255,92,138,.22)), transparent 70%);
+    pointer-events: none;
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+  .avatar {
+    width: 62px; height: 62px; border-radius: 20px;
+    display: grid; place-items: center;
+    font-size: 30px;
+    background: var(--avatar, #8b5cf6);
+    color: #12101b;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+    flex: 0 0 auto;
+  }
+  .name-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .name-row h3 { margin: 0; font-size: 20px; letter-spacing: -.03em; }
+  .name-row span { color: var(--muted); font-size: 14px; }
+  .online {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 700;
+    color: #b9f5df;
+    background: rgba(69,214,164,.10);
+    border: 1px solid rgba(69,214,164,.22);
+    border-radius: 999px;
+    padding: 5px 9px;
+    white-space: nowrap;
+  }
+  .offline { color: var(--muted); background: rgba(255,255,255,.05); border-color: var(--line); }
+  .bio { color: #c9c3dc; font-size: 14px; margin: 14px 0 12px; min-height: 42px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 1; }
+  .chip {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.045);
+    color: #cfc8e2;
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+  .card-stats {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    color: var(--muted); font-size: 12px;
+    margin: 14px 0 16px;
+  }
+  .card-actions { display: flex; gap: 8px; position: relative; z-index: 1; }
+  .card-actions .btn { flex: 1; }
+  .empty {
+    border: 1px dashed rgba(255,255,255,.2);
+    border-radius: 24px;
+    padding: 54px 24px;
+    text-align: center;
+    color: var(--muted);
+    background: rgba(255,255,255,.025);
+  }
+  .empty strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
+
+  /* Rooms */
+  .rooms-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; min-height: 620px; }
+  .rooms-list {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgba(255,255,255,.035);
+    padding: 12px;
+    overflow: auto;
+    max-height: calc(100vh - 240px);
+  }
+  .rooms-list h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 8px 8px 12px; }
+  .room-row {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .room-row:hover { background: rgba(255,255,255,.055); }
+  .room-row.active { background: rgba(255,92,138,.10); border-color: rgba(255,92,138,.3); }
+  .room-live {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(69,214,164,.12);
+  }
+  .room-live.idle { background: #7b7590; box-shadow: none; }
+  .room-row h3 { margin: 0 0 3px; font-size: 15px; }
+  .room-row p { margin: 0; color: var(--muted); font-size: 12px; }
+  .room-panel {
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+      rgba(255,255,255,.025);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 620px;
+  }
+  .room-panel.empty { align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+  .message-panel.empty { align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+    .room-head {
+      display: flex; justify-content: space-between; gap: 18px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,.12);
+    }
+
+    /* Direct messages */
+    .messages-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; min-height: 620px; }
+    .messages-list {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255,255,255,.035);
+      padding: 12px;
+      overflow: auto;
+      max-height: calc(100vh - 260px);
+    }
+    .messages-list h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 8px 8px 12px; }
+    .conversation-row {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .conversation-row:hover { background: rgba(255,255,255,.055); }
+    .conversation-row.active { background: rgba(255,92,138,.10); border-color: rgba(255,92,138,.3); }
+    .conversation-main { flex: 1; min-width: 0; }
+    .conversation-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .conversation-top strong { font-size: 14px; }
+    .conversation-top small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .conversation-preview { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .unread-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: var(--accent); color: white; font-size: 10px; font-weight: 800; vertical-align: 1px; }
+    .avatar.sm { width: 44px; height: 44px; border-radius: 14px; font-size: 20px; flex: 0 0 auto; }
+    .message-panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+        rgba(255,255,255,.025);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 620px;
+    }
+    .message-panel.empty { align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+    .message-head {
+      display: flex; justify-content: space-between; gap: 18px; align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,.12);
+    }
+    .message-peer { display: flex; gap: 12px; align-items: center; min-width: 0; }
+    .message-peer h2 { margin: 0 0 2px; font-size: 21px; letter-spacing: -.03em; }
+    .message-peer p { margin: 0; color: var(--muted); font-size: 12.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .message-body { flex: 1; overflow: auto; padding: 20px 24px; }
+    .messages { display: flex; flex-direction: column; gap: 12px; }
+    .dm-request {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 20px;
+      background: rgba(255,210,120,.10);
+      border-bottom: 1px solid rgba(255,210,120,.25);
+    }
+    .dm-request strong { display: block; font-size: 14px; }
+    .dm-request small { color: var(--muted); font-size: 12px; }
+    .messages-empty { max-width: 440px; }
+    .messages-empty h2 { color: var(--text); margin: 0 0 6px; }
+    .tab-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px;
+      border-radius: 999px; background: var(--accent); color: white;
+      font-size: 10px; font-weight: 800; vertical-align: middle;
+    }
+    .tab-badge[hidden] { display: none; }
+  .room-head h2 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.03em; }
+  .room-head p { margin: 0; color: var(--muted); font-size: 13px; }
+  .room-body { flex: 1; overflow: auto; padding: 20px 24px; }
+  .messages { display: flex; flex-direction: column; gap: 12px; }
+  .message { display: flex; gap: 10px; max-width: 92%; position: relative; }
+  .message.mine { margin-left: auto; justify-content: flex-end; }
+  .message-actions { position: absolute; top: -12px; right: -4px; display: none; gap: 4px; }
+  .message:hover .message-actions, .message:focus-within .message-actions { display: flex; }
+  .message-actions button {
+    width: 27px; height: 27px; border-radius: 8px;
+    border: 1px solid var(--line); background: rgba(0,0,0,.62); color: var(--text);
+    cursor: pointer; font-size: 12px; line-height: 1;
+  }
+  .message-actions button:hover { background: rgba(255,92,138,.22); }
+  .deleted-note, .moderated-note { color: var(--muted); font-style: italic; }
+  .message .avatar { width: 34px; height: 34px; border-radius: 12px; font-size: 18px; flex: 0 0 auto; }
+  .message-bubble {
+    background: rgba(255,255,255,.07);
+    border: 1px solid var(--line);
+    border-radius: 15px 15px 15px 5px;
+    padding: 10px 13px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .message.mine .message-bubble { background: linear-gradient(135deg, rgba(255,92,138,.92), rgba(139,92,246,.92)); border: 0; border-radius: 15px 15px 5px 15px; }
+  .message-meta { color: var(--muted); font-size: 11px; margin: 0 0 4px; }
+  .message.mine .message-meta { text-align: right; }
+  .composer {
+    display: flex; gap: 10px;
+    padding: 16px 20px 20px;
+    border-top: 1px solid var(--line);
+    background: rgba(0,0,0,.12);
+    min-width: 0;
+  }
+  .composer input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: rgba(0,0,0,.25);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 13px 15px;
+    outline: none;
+  }
+  .composer button { flex: 0 0 auto; }
+  .composer input:focus { border-color: rgba(255,92,138,.65); }
+  .join-box { margin: auto; text-align: center; padding: 30px; }
+  .join-box p { color: var(--muted); }
+
+  /* Random video */
+  .random-stage { display:grid; gap:14px; }
+  .random-video { position:relative; min-height:380px; border-radius:24px; overflow:hidden; background:radial-gradient(circle at 30% 20%, #2a2350, #0b0914 70%); border:1px solid var(--line); }
+  .random-video video { width:100%; height:100%; object-fit:cover; display:block; }
+  #localVideo { position:absolute; right:16px; bottom:16px; width:190px; height:145px; border-radius:18px; border:2px solid rgba(255,255,255,.4); background:#171424; z-index:2; }
+  .random-peer { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 40%, rgba(139,92,246,.35), transparent 60%); }
+  .random-peer video { width:100%; height:100%; object-fit:cover; }
+  .random-peer-label { position:absolute; left:16px; top:16px; background:rgba(8,7,15,.72); border:1px solid rgba(255,255,255,.18); padding:8px 12px; border-radius:999px; font-size:12.5px; font-weight:700; }
+  .random-status { text-align:center; color:var(--muted); font-size:13.5px; padding:10px; }
+  .random-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .random-toggle { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+  .random-chat { border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.035); overflow:hidden; }
+  .random-messages { height:190px; overflow-y:auto; padding:12px; display:grid; gap:8px; align-content:start; }
+  .random-msg { max-width:82%; padding:9px 12px; border-radius:14px; background:rgba(255,255,255,.06); font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+  .random-msg.mine { justify-self:end; background:linear-gradient(135deg, rgba(255,92,138,.9), rgba(139,92,246,.9)); color:#12101b; font-weight:600; }
+  .random-composer { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
+  .random-composer input { flex:1; min-width:0; border:1px solid var(--line); background:rgba(0,0,0,.25); color:var(--text); border-radius:12px; padding:11px 13px; outline:none; }
+  .random-composer input:focus { border-color:rgba(255,92,138,.65); }
+  .random-composer button { border:0; border-radius:12px; padding:0 16px; background:linear-gradient(135deg,#ff5c8a,#8b5cf6); color:#12101b; font-weight:800; }
+
+  /* Social empire: stories + feed */
+  .stories-scroll { display:flex; gap:12px; overflow-x:auto; padding:4px 2px 18px; scrollbar-width:none; }
+  .stories-scroll::-webkit-scrollbar { display:none; }
+  .story-card { flex:0 0 auto; width:112px; text-align:left; border:0; background:transparent; color:var(--text); padding:0; cursor:pointer; }
+  .story-ring { width:100%; aspect-ratio:1; border-radius:50%; padding:3px; background:linear-gradient(45deg,#ff5c8a,#8b5cf6,#22d3ee); display:block; }
+  .story-ring.seen { background:#3a3550; }
+  .story-avatar { width:100%; height:100%; border-radius:50%; display:grid; place-items:center; font-size:26px; background:#171424; overflow:hidden; }
+  .story-avatar img { width:100%; height:100%; object-fit:cover; }
+  .story-name { display:block; margin-top:6px; font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .feed-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:18px; }
+  .feed-card { border:1px solid var(--line); border-radius:22px; overflow:hidden; background:rgba(255,255,255,.035); display:flex; flex-direction:column; }
+  .feed-head { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .feed-head .avatar { width:40px; height:40px; border-radius:14px; font-size:20px; flex:0 0 auto; }
+  .feed-head div { flex:1; min-width:0; }
+  .feed-head strong { display:block; font-size:14px; }
+  .feed-head small { color:var(--muted); font-size:11.5px; }
+  .feed-img { width:100%; aspect-ratio:1; object-fit:cover; display:block; background:#171424; }
+  .feed-img-placeholder { display:grid; place-items:center; font-size:42px; color:var(--muted); }
+  .feed-actions { display:flex; gap:6px; padding:10px 14px 4px; flex-wrap:wrap; }
+  .feed-actions button { border:1px solid var(--line); background:rgba(255,255,255,.045); color:var(--text); border-radius:10px; padding:7px 10px; font-size:12.5px; font-weight:700; }
+  .feed-actions button.active { background:rgba(255,92,138,.16); border-color:rgba(255,92,138,.45); color:#ffd8e4; }
+  .feed-caption { padding:0 14px 4px; font-size:13.5px; line-height:1.45; overflow-wrap:anywhere; }
+  .feed-comments { list-style:none; margin:0; padding:0 14px 10px; display:grid; gap:8px; }
+  .feed-comments li { font-size:12.5px; color:#cfc8e2; line-height:1.4; }
+  .feed-comments strong { color:var(--text); margin-right:6px; }
+  .feed-comment { display:flex; gap:8px; padding:8px 12px; align-items:flex-start; }
+  .feed-comment .avatar { width:28px; height:28px; border-radius:10px; font-size:14px; flex:0 0 auto; }
+  .feed-comment span { min-width:0; }
+  .feed-comment p { margin:0; font-size:12.5px; overflow-wrap:anywhere; }
+  .feed-comment small { color:var(--muted); font-size:11px; }
+  .feed-input { display:flex; gap:8px; padding:0 14px 14px; }
+  .feed-input input { flex:1; min-width:0; border:1px solid var(--line); background:rgba(0,0,0,.25); color:var(--text); border-radius:12px; padding:10px 12px; outline:none; font-size:13px; }
+  .feed-input input:focus { border-color:rgba(255,92,138,.65); }
+  .feed-input button { border:0; border-radius:12px; padding:0 14px; background:linear-gradient(135deg,#ff5c8a,#8b5cf6); color:#12101b; font-weight:800; font-size:13px; }
+  .story-viewer { display:grid; gap:12px; }
+  .story-viewer img { width:100%; max-height:70vh; object-fit:contain; border-radius:18px; background:#171424; }
+  .story-viewer .feed-actions { padding:0 2px; }
+
+  /* Marketplace */
+  .market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .market-card {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    background: rgba(255,255,255,.04);
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .market-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.22); }
+  .market-thumb { height: 210px; background: #171424; position: relative; overflow: hidden; }
+  .market-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .market-badge {
+    position: absolute; left: 12px; top: 12px;
+    background: rgba(8,7,15,.78);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+  .market-body { padding: 16px 16px 18px; }
+  .market-body h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.02em; }
+  .market-price { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 10px 0 4px; }
+  .price { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+  .market-seller { color: var(--muted); font-size: 12.5px; }
+  .market-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .fav-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.05);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .fav-btn.active { background: rgba(255,92,138,.16); border-color: rgba(255,92,138,.45); color: #ffd8e4; }
+
+  /* Profile */
+  .profile-hero {
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 26px;
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(255,92,138,.14), rgba(139,92,246,.10));
+    margin-bottom: 18px;
+  }
+  .profile-hero .avatar { width: 92px; height: 92px; border-radius: 28px; font-size: 42px; }
+  .profile-hero h2 { margin: 0 0 4px; font-size: 28px; letter-spacing: -.04em; }
+  .profile-hero p { margin: 0; color: var(--muted); }
+  .profile-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgba(255,255,255,.035);
+    padding: 20px;
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 18px; letter-spacing: -.02em; }
+  .friend-row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .friend-row:first-of-type { border-top: 0; }
+  .friend-row .avatar { width: 38px; height: 38px; border-radius: 13px; font-size: 19px; }
+  .friend-row div { flex: 1; min-width: 0; }
+  .friend-row strong { display: block; font-size: 14px; }
+  .friend-row small { color: var(--muted); font-size: 12px; }
+  .orders { display: grid; gap: 10px; }
+  .order {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.04);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .order strong { display: block; font-size: 14px; }
+  .order small { color: var(--muted); }
+  .status-pill {
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.06);
+  }
+  .status-pill.pending { color: #ffe0a3; border-color: rgba(255,210,120,.35); background: rgba(255,210,120,.10); }
+  .status-pill.fulfilled, .status-pill.completed { color: #b9f5df; border-color: rgba(69,214,164,.35); background: rgba(69,214,164,.10); }
+  .status-pill.cancelled { color: #ffc0c9; border-color: rgba(255,92,138,.35); background: rgba(255,92,138,.10); }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(4,3,9,.74);
+    backdrop-filter: blur(8px);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    z-index: 100;
+  }
+  .modal-card {
+    width: min(760px, 100%);
+    max-height: min(86vh, 900px);
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: #11101c;
+    box-shadow: var(--shadow);
+  }
+  .modal-wide { width: min(980px, 100%); }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0;
+    background: #11101c;
+    z-index: 2;
+  }
+  .modal-head h3 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+  .modal-body { padding: 22px; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 16px 22px 22px;
+  }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .detail-grid img { width: 100%; border-radius: 20px; border: 1px solid var(--line); object-fit: cover; max-height: 460px; }
+  .detail-title { margin: 0 0 8px; font-size: 30px; letter-spacing: -.04em; }
+  .detail-sub { color: var(--muted); margin: 0 0 18px; }
+  .detail-price { font-size: 32px; font-weight: 800; margin: 0 0 4px; }
+  .detail-desc { color: #cfc8e2; white-space: pre-wrap; margin: 16px 0; }
+  .detail-meta { display: grid; gap: 8px; color: var(--muted); font-size: 13.5px; }
+  .detail-meta strong { color: var(--text); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .form-note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .toast-wrap {
+    position: fixed; right: 22px; bottom: 22px;
+    display: flex; flex-direction: column; gap: 10px;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast {
+    background: #171424;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--green);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+    min-width: 240px;
+    animation: toastIn .22s ease;
+  }
+  .toast.error { border-left-color: var(--accent); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1050px) {
+    .profile-grid, .market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rooms-layout { grid-template-columns: 1fr; }
+    .rooms-list { max-height: 260px; }
+    .room-panel, .messages-layout { grid-template-columns: 1fr; }
+    .room-panel { min-height: 460px; }
+    .messages-list { max-height: 260px; }
+    .message-panel { min-height: 460px; }
+    .auth-card { grid-template-columns: 1fr; }
+    .auth-brand-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+    .auth-brand-panel h1 { font-size: 42px; }
+  }
+  @media (max-width: 720px) {
+    .topbar { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+    .tabs { order: 3; width: 100%; overflow-x: auto; }
+    .top-right { margin-left: auto; }
+    .live-pill { display: none; }
+    main { padding: 22px 16px 70px; }
+    .page-head { align-items: flex-start; flex-direction: column; gap: 16px; }
+    .profile-grid, .market-grid { grid-template-columns: 1fr; }
+    .profile-grid-2 { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .profile-hero { align-items: flex-start; flex-direction: column; }
+    .modal-foot { flex-direction: column; }
+    .modal-foot .btn { width: 100%; }
+  }
+  .communities-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .community-list-panel, .community-feed-panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; }
+  .community-list-panel h2, .community-feed-panel h2 { margin: 0 0 12px; font-size: 18px; }
+  .community-item { display: flex; gap: 11px; width: 100%; align-items: center; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 14px; padding: 10px; color: var(--text); cursor: pointer; }
+  .community-item:hover, .community-item.active { background: rgba(124, 58, 237, .08); border-color: rgba(124, 58, 237, .25); }
+  .community-item .avatar { flex: 0 0 auto; }
+  .community-item .community-item-copy { min-width: 0; flex: 1; }
+  .community-item strong { display: block; font-size: 14px; }
+  .community-item small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .community-item .tiny { margin-left: auto; }
+  .community-hero { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(135deg, rgba(124, 58, 237, .14), rgba(34, 211, 238, .08)); margin-bottom: 14px; }
+  .community-hero-copy { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .community-hero-copy h2 { margin: 0 0 4px; font-size: 20px; }
+  .community-hero-copy p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .community-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .community-posts { display: flex; flex-direction: column; gap: 12px; }
+  .group-call-host { background: #0b0f19; border: 1px solid #26324a; border-radius: 20px; padding: 12px; margin-bottom: 12px; }
+  .group-call-bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+  .group-call-bar span { color: var(--muted); font-size: 12px; }
+  .group-call-bar.no-call { background: transparent; border-style: dashed; }
+  .group-call-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .group-call-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .group-call-head strong { font-size: 14px; }
+  .group-call-head span { color: var(--muted); font-size: 12px; }
+  .group-call-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; max-height: 420px; overflow: auto; }
+  .group-tile { position: relative; aspect-ratio: 16 / 9; background: #0b0f19; border-radius: 16px; overflow: hidden; border: 1px solid #26324a; }
+  .group-tile video { width: 100%; height: 100%; object-fit: cover; background: #0b0f19; }
+  .group-tile-label { position: absolute; left: 10px; bottom: 10px; padding: 5px 9px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; }
+  .group-tile-placeholder { display: grid; place-items: center; height: 100%; color: #8b97ad; font-size: 12px; }
+  .group-call-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .group-call-controls .btn { min-width: 110px; }
+  .group-call-overlay { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 18px; background: rgba(4, 7, 14, .82); backdrop-filter: blur(8px); }
+  .group-call-overlay.hidden { display: none; }
+  .group-call-shell { width: min(1180px, 100%); max-height: 92vh; display: flex; flex-direction: column; gap: 12px; background: #0b0f19; border: 1px solid #26324a; border-radius: 24px; padding: 16px; box-shadow: 0 30px 90px rgba(0, 0, 0, .55); }
+  .group-call-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .group-call-head > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+  .group-call-head strong { font-size: 16px; }
+  .group-call-head span { color: var(--muted); font-size: 12px; }
+  .group-call-head-actions { display: flex; gap: 8px; align-items: center; }
+  .group-call-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 42px; text-align: right; }
+  .group-call-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; min-height: 220px; max-height: 62vh; overflow: auto; }
+  .group-tile { position: relative; aspect-ratio: 16 / 9; background: #0b0f19; border-radius: 16px; overflow: hidden; border: 1px solid #26324a; }
+  .group-tile video { width: 100%; height: 100%; object-fit: cover; background: #0b0f19; }
+  .group-tile-label { position: absolute; left: 10px; bottom: 10px; padding: 5px 9px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; }
+  .group-tile-badge { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; }
+  .group-tile.is-off { opacity: .85; }
+  .group-tile.is-hand .group-tile-label { box-shadow: 0 0 0 1px rgba(250, 204, 21, .65); }
+  .group-tile-placeholder { display: grid; place-items: center; height: 100%; color: #8b97ad; font-size: 12px; }
+  .group-call-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .group-call-controls .btn { min-width: 130px; }
+  @media (max-width: 900px) {
+    .communities-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .group-call-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand-panel">
+      <div>
+        <div class="brand"><img class="vex-logo" src="/brand/vex-logo.svg" width="164" height="48" alt="VEX"></div>
+        <p class="kicker" style="margin-top:38px">Free public demo</p>
+        <h1>Meet someone<br><em>who gets it.</em></h1>
+        <p>Real accounts, live rooms, and a working marketplace. This is a clickable prototype, not a marketing mockup.</p>
+      </div>
+      <div>
+        <div class="auth-proof">
+          <span class="proof-pill">Random video</span>
+          <span class="proof-pill">Stories + feed</span>
+          <span class="proof-pill">210+ seeded people</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLogin" class="active">Log in</button>
+        <button type="button" id="tabRegister">Create account</button>
+      </div>
+      <div id="authError" class="auth-error"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username or email</label>
+          <input id="loginUser" autocomplete="username" placeholder="Your username or email" required>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Your password" required>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px">Log in</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <div class="field-row">
+          <div class="field">
+            <label for="regUser">Username</label>
+            <input id="regUser" autocomplete="username" placeholder="yourname" required>
+          </div>
+          <div class="field">
+            <label for="regAge">Age</label>
+            <input id="regAge" type="number" min="13" max="120" placeholder="25" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="regName">Display name</label>
+          <input id="regName" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="regPass">Password</label>
+          <input id="regPass" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px">Create account</button>
+      </form>
+
+      <div class="demo-note">
+        <strong>Try it instantly</strong>
+        <div class="demo-buttons">
+          <button class="btn btn-primary btn-sm" type="button" data-demo="maya">Explore as Maya</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-demo="leo">Explore as Leo</button>
+        </div>
+        <div class="demo-buttons" style="margin-top:8px">
+          <a class="btn btn-ghost btn-sm" href="/mobile.html">Phone setup / QR</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen" class="app-screen hidden">
+  <header class="topbar">
+    <div class="brand"><img class="vex-logo" src="/brand/vex-logo.svg" width="164" height="48" alt="VEX"></div>
+    <nav class="tabs" aria-label="Main">
+      <button type="button" class="active" data-view="discover">Discover</button>
+      <button type="button" data-view="random">Random</button>
+      <button type="button" data-view="feed">Feed</button>
+      <button type="button" data-view="communities">Communities</button>
+      <button type="button" data-view="rooms">Rooms</button>
+      <button type="button" data-view="messages">Messages<span class="tab-badge" id="messageBadge" hidden>0</span></button>
+      <button type="button" data-view="profile">Profile</button>
+      <button type="button" data-view="market">Market</button>
+    </nav>
+    <div class="top-right">
+      <span class="live-pill"><span class="live-dot"></span> Live data</span>
+      <div class="me-chip">
+        <div id="meAvatar" class="avatar-sm" style="--avatar:#8b5cf6">✨</div>
+        <div><strong id="meName">—</strong><span id="meUser">—</span></div>
+      </div>
+      <button class="icon-btn" id="logoutBtn" title="Log out" aria-label="Log out">⎋</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-random" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Random video</p>
+          <h1>Meet someone new</h1>
+          <p>One-on-one video with a stranger. You can leave at any time, and the next person is one tap away.</p>
+        </div>
+        <button class="btn btn-primary" id="randomStartBtn">Start random video</button>
+      </div>
+      <div class="random-stage">
+        <div class="random-video">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div class="random-peer">
+            <video id="peerVideo" autoplay playsinline></video>
+            <div class="random-peer-label" id="randomPeerLabel">Connecting…</div>
+          </div>
+        </div>
+        <div class="random-status" id="randomStatus">Tap start to meet a stranger.</div>
+        <div class="random-controls">
+          <button class="btn btn-ghost" id="randomEndBtn" hidden>End</button>
+          <button class="btn btn-primary" id="randomNextBtn" hidden>Next person</button>
+          <label class="random-toggle"><input type="checkbox" id="randomVoiceOnly"> Voice only</label>
+        </div>
+        <div class="random-chat">
+          <div id="randomMessages" class="random-messages"></div>
+          <form id="randomForm" class="random-composer">
+            <input id="randomInput" maxlength="2000" placeholder="Send a message…" autocomplete="off">
+            <button type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-discover" class="view active">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Live discovery</p>
+          <h1>Find your people</h1>
+          <p>Browse the seeded community, send a friend request, and see who is online right now.</p>
+        </div>
+        <div class="filters" id="discoveryFilters">
+          <button type="button" class="filter active" data-mode="online">Online</button>
+          <button type="button" class="filter" data-mode="recent">Recent</button>
+          <button type="button" class="filter" data-mode="recommended">Recommended</button>
+          <button type="button" class="filter" data-mode="new">New</button>
+        </div>
+      </div>
+      <div id="discoveryGrid" class="profile-grid"></div>
+    </section>
+
+    <section id="view-feed" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">VEX social</p>
+          <h1>Your feed</h1>
+          <p>Post a moment, see what friends and strangers around you are sharing, and keep the conversation going.</p>
+        </div>
+        <button class="btn btn-primary" id="newPostBtn">New post</button>
+      </div>
+      <div class="stories-scroll" id="storiesScroll"></div>
+      <div id="feedGrid" class="feed-grid"></div>
+    </section>
+
+    <section id="view-communities" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Communities</p>
+          <h1>Find your circle</h1>
+          <p>Join a group, follow what its members are sharing, and start conversations that matter to you.</p>
+        </div>
+        <button class="btn btn-primary" id="createCommunityBtn">Create community</button>
+      </div>
+      <div class="communities-layout">
+        <aside class="community-list-panel">
+          <h2>Communities</h2>
+          <div id="communitiesList"></div>
+        </aside>
+        <section class="community-feed-panel">
+          <div id="communityFeed"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-rooms" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Live rooms</p>
+          <h1>Talk in the room</h1>
+          <p>Join a room, read the conversation, and send a message. Rooms stay connected while you are here.</p>
+        </div>
+        <button class="btn btn-primary" id="createRoomBtn">Create room</button>
+      </div>
+      <div class="rooms-layout">
+        <aside class="rooms-list">
+          <h2>Rooms</h2>
+          <div id="roomsList"></div>
+        </aside>
+        <section id="roomPanel" class="room-panel empty">
+          <div>
+            <h2 style="color:var(--text);margin:0 0 6px">Pick a room</h2>
+            <p>Choose a room from the left to read and join the conversation.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-messages" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Direct messages</p>
+          <h1>Your conversations</h1>
+          <p>Message people one-to-one, read new replies live, and keep every conversation in one place.</p>
+        </div>
+        <button class="btn btn-ghost" id="refreshMessagesBtn" type="button">Refresh</button>
+      </div>
+      <div class="messages-layout">
+        <aside class="messages-list">
+          <h2>Conversations</h2>
+          <div id="conversationsList"></div>
+        </aside>
+        <section id="messagePanel" class="message-panel empty">
+          <div class="messages-empty">
+            <h2 style="color:var(--text);margin:0 0 6px">No conversation selected</h2>
+            <p>Pick a conversation to start reading or send a message.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-market" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Marketplace</p>
+          <h1>Sell something real</h1>
+          <p>Browse listings, favorite items, buy, or list your own. Orders start pending and sellers can fulfill or cancel.</p>
+        </div>
+        <button class="btn btn-primary" id="sellBtn">Sell an item</button>
+      </div>
+      <div id="marketGrid" class="market-grid"></div>
+    </section>
+
+    <section id="view-profile" class="view">
+      <div class="page-head">
+        <div>
+          <p class="kicker">Your profile</p>
+          <h1>You</h1>
+          <p>Friends, requests, and marketplace orders in one place.</p>
+        </div>
+      </div>
+      <div id="profileRoot"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot" class="modal hidden">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+<div id="toastWrap" class="toast-wrap"></div>
+<div id="groupCallOverlay" class="group-call-overlay hidden" role="dialog" aria-modal="true" aria-label="Group call">
+  <div class="group-call-shell">
+    <div class="group-call-head">
+      <div><strong>Group call</strong><span id="groupCallStatus">Connecting…</span></div>
+      <div class="group-call-head-actions">
+        <span id="groupCallTimer" class="group-call-time">00:00</span>
+        <button type="button" class="icon-btn" id="groupCallMuteBtn" title="Mute / unmute">🎙</button>
+        <button type="button" class="icon-btn" id="groupCallCameraBtn" title="Camera on / off">📹</button>
+        <button type="button" class="icon-btn" id="groupCallHandBtn" title="Raise / lower hand">✋</button>
+        <button type="button" class="btn btn-danger btn-sm" id="groupCallLeaveBtn">Leave call</button>
+      </div>
+    </div>
+    <div id="groupCallGrid" class="group-call-grid"></div>
+    <div class="group-call-controls">
+      <button type="button" class="btn btn-primary" id="groupCallJoinBtn">Join call</button>
+      <button type="button" class="btn btn-ghost" id="groupCallInviteBtn">Invite to call</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TOKEN_KEY = 'sonder_token';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  let token = localStorage.getItem(TOKEN_KEY) || '';
+  let me = null;
+  let discoveryMode = 'online';
+  let currentRoomId = null;
+  let roomPollTimer = null;
+  let currentRoom = null;
+  let currentConversationId = null;
+  let currentConversation = null;
+  let messagePollTimer = null;
+  let conversationPollTimer = null;
+  let messagesLoading = false;
+  let renderedMessageIds = new Set();
+  let feedPosts = [];
+  let feedStories = [];
+  let communities = [];
+  let currentCommunity = null;
+  let currentCommunityId = null;
+  let communityFeedPosts = [];
+  let socket = null;
+  let socketRetry = 0;
+  let randomChatId = null;
+  let randomPartnerId = null;
+  let pendingRandom = false;
+  let activeCallId = null;
+  let peerConnection = null;
+  let localStream = null;
+  let groupCallId = null;
+  let groupCallRoomId = null;
+  let groupCallHostId = null;
+  let groupCallParticipants = [];
+  let groupCallInCall = false;
+  let groupCallHands = {};
+  let groupCallMedia = {};
+  let groupCallStartedAt = null;
+  let groupPendingInvite = null;
+  let groupJoinTimer = null;
+  let groupTickTimer = null;
+  let groupLocalStream = null;
+  let groupLocalMuted = false;
+  let groupLocalCamera = true;
+  let groupStream = null;
+  const groupPeers = new Map();
+
+  const el = {
+    authScreen: $('#authScreen'),
+    appScreen: $('#appScreen'),
+    authError: $('#authError'),
+    loginForm: $('#loginForm'),
+    registerForm: $('#registerForm'),
+    tabLogin: $('#tabLogin'),
+    tabRegister: $('#tabRegister'),
+    discoveryGrid: $('#discoveryGrid'),
+    storiesScroll: $('#storiesScroll'),
+    feedGrid: $('#feedGrid'),
+    communitiesList: $('#communitiesList'),
+    communityFeed: $('#communityFeed'),
+    discoveryFilters: $('#discoveryFilters'),
+    roomsList: $('#roomsList'),
+    roomPanel: $('#roomPanel'),
+    conversationsList: $('#conversationsList'),
+    messagePanel: $('#messagePanel'),
+    messageBadge: $('#messageBadge'),
+    refreshMessagesBtn: $('#refreshMessagesBtn'),
+    marketGrid: $('#marketGrid'),
+    profileRoot: $('#profileRoot'),
+    meAvatar: $('#meAvatar'),
+    meName: $('#meName'),
+    meUser: $('#meUser'),
+    modalRoot: $('#modalRoot'),
+    modalCard: $('#modalCard'),
+    toastWrap: $('#toastWrap'),
+  };
+
+  function showAuth() {
+    el.authScreen.classList.remove('hidden');
+    el.appScreen.classList.add('hidden');
+    document.body.classList.add('auth-mode');
+  }
+
+  function showApp(user) {
+    el.authScreen.classList.add('hidden');
+    el.appScreen.classList.remove('hidden');
+    document.body.classList.remove('auth-mode');
+    me = user;
+    currentConversationId = null;
+    currentConversation = null;
+    stopMessagePolls();
+    if (el.messagePanel) {
+      el.messagePanel.className = 'message-panel empty';
+      el.messagePanel.innerHTML = '<div class="messages-empty"><h2 style="color:var(--text);margin:0 0 6px">No conversation selected</h2><p>Pick a conversation to start reading or send a message.</p></div>';
+    }
+    if (el.messageBadge) {
+      el.messageBadge.textContent = '0';
+      el.messageBadge.hidden = true;
+    }
+    el.meName.textContent = user.displayName || user.username;
+    el.meUser.textContent = '@' + user.username;
+    el.meAvatar.textContent = user.avatarEmoji || '✨';
+    el.meAvatar.style.setProperty('--avatar', user.avatarColor || '#8b5cf6');
+    loadDiscover(discoveryMode);
+    loadFeed();
+    connectSocket();
+    loadRooms();
+    loadMarket();
+    loadProfile();
+  }
+
+  function api(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body !== undefined) headers['content-type'] = 'application/json';
+    if (token) headers.authorization = 'Bearer ' + token;
+    return fetch(path, { ...options, headers, body: options.body !== undefined ? JSON.stringify(options.body) : undefined })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401) {
+            token = '';
+            localStorage.removeItem(TOKEN_KEY);
+            showAuth();
+            throw new Error(data.error?.message || 'Your session expired. Log in again.');
+          }
+          throw new Error(data.error?.message || data.error || ('Request failed (' + res.status + ')'));
+        }
+        return data;
+      });
+  }
+
+  function toast(message, type = 'ok') {
+    const node = document.createElement('div');
+    node.className = 'toast' + (type === 'error' ? ' error' : '');
+    node.textContent = message;
+    el.toastWrap.appendChild(node);
+    setTimeout(() => {
+      node.style.opacity = '0';
+      node.style.transform = 'translateY(6px)';
+      node.style.transition = 'opacity .2s ease, transform .2s ease';
+      setTimeout(() => node.remove(), 220);
+    }, 3200);
+  }
+
+  function openModal(html, wide = false) {
+    el.modalCard.className = 'modal-card' + (wide ? ' modal-wide' : '');
+    el.modalCard.innerHTML = html;
+    el.modalRoot.classList.remove('hidden');
+  }
+
+  function closeModal() {
+    el.modalRoot.classList.add('hidden');
+    el.modalCard.innerHTML = '';
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function money(value) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(value || 0));
+  }
+
+  function initialOf(user) {
+    return (user.displayName || user.username || '?').trim().charAt(0).toUpperCase();
+  }
+
+  function avatar(user, size = '') {
+    const bg = user.avatarColor || '#8b5cf6';
+    return '<div class="avatar ' + size + '" style="--avatar:' + esc(bg) + '">' + esc(user.avatarEmoji || initialOf(user)) + '</div>';
+  }
+
+  function onlineBadge(user) {
+    return user.isOnline
+      ? '<span class="online"><span class="live-dot" style="width:6px;height:6px;box-shadow:0 0 0 3px rgba(69,214,164,.15)"></span>Online</span>'
+      : '<span class="online offline">Offline</span>';
+  }
+
+  function requestLabel(user) {
+    if (user.friendStatus === 'accepted') return 'Friends';
+    if (user.friendStatus === 'pending') return 'Request sent';
+    return 'Connect';
+  }
+
+  function profileCard(user) {
+    const interests = (user.interests || []).slice(0, 4);
+    const disabled = user.friendStatus !== 'none';
+    return '' +
+      '<article class="profile-card" style="--glow:radial-gradient(circle, ' + esc(user.avatarColor || '#8b5cf6') + '33, transparent 70%)">' +
+        '<div class="card-top">' +
+          avatar(user) +
+          '<div>' +
+            '<div class="name-row"><h3>' + esc(user.displayName || user.username) + '</h3><span>' + esc(user.age || '?') + '</span></div>' +
+            '<div style="margin-top:6px">' + onlineBadge(user) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="bio">' + esc(user.bio || 'No bio yet.') + '</p>' +
+        '<div class="chips">' + interests.map((i) => '<span class="chip">' + esc(i) + '</span>').join('') + '</div>' +
+        '<div class="card-stats">' +
+          '<span><strong>' + (user.stats?.friends ?? 0) + '</strong> friends</span>' +
+          '<span><strong>' + (user.stats?.matches ?? 0) + '</strong> matches</span>' +
+          '<span><strong>' + (user.stats?.posts ?? 0) + '</strong> posts</span>' +
+        '</div>' +
+        '<div class="card-actions">' +
+          '<button class="btn btn-primary btn-sm" data-request="' + esc(user.id) + '"' + (disabled ? ' disabled' : '') + '>' + esc(requestLabel(user)) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" data-follow="' + esc(user.id) + '">' + (user.isFollowing ? 'Following' : 'Follow') + '</button>' +
+          '<button class="btn btn-ghost btn-sm" data-message="' + esc(user.id) + '">Message</button>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function conversationPreview(conv) {
+    const last = (conv.messages || []).slice(-1)[0];
+    if (conv.requestStatus === 'pending') return conv.created_by === me.id ? 'Message request sent' : 'Message request received';
+    if (!last || !last.body) return 'No messages yet';
+    const who = last.mine ? 'You: ' : ((last.user && (last.user.displayName || last.user.username)) || 'They') + ': ';
+    return who + last.body;
+  }
+
+  function renderConversationList(convs) {
+    const rows = (convs || []).map((conv) => {
+      const peer = conv.peer || {};
+      const unread = Number(conv.unread || 0);
+      const time = conv.last_message_at ? new Date(conv.last_message_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+      return '<button type="button" class="conversation-row' + (conv.id === currentConversationId ? ' active' : '') + '" data-conversation="' + esc(conv.id) + '">' +
+        avatar(peer, 'sm') +
+        '<span class="conversation-main">' +
+          '<span class="conversation-top"><strong>' + esc(peer.displayName || peer.username || 'User') + '</strong><small>' + esc(time) + '</small></span>' +
+          '<span class="conversation-preview">' + esc(conversationPreview(conv)) + (unread ? ' <span class="unread-count">' + unread + '</span>' : '') + '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+    el.conversationsList.innerHTML = rows || '<div class="empty" style="margin:18px 8px"><strong>No conversations yet</strong>Open someone’s profile in Discover and choose Message.</div>';
+    const unread = (convs || []).reduce((n, conv) => n + Number(conv.unread || 0), 0);
+    if (el.messageBadge) {
+      el.messageBadge.textContent = unread > 99 ? '99+' : String(unread);
+      el.messageBadge.hidden = unread <= 0;
+    }
+  }
+
+  async function loadConversations({ selectFirst = false } = {}) {
+    if (!me) return;
+    try {
+      const data = await api('/api/conversations');
+      const convs = data.conversations || [];
+      renderConversationList(convs);
+      if (selectFirst && !currentConversationId && convs.length) {
+        await openConversation(convs[0].id);
+      } else if (!currentConversationId) {
+        currentConversation = null;
+        el.messagePanel.className = 'message-panel empty';
+        el.messagePanel.innerHTML = '<div class="messages-empty"><h2 style="color:var(--text);margin:0 0 6px">No conversation selected</h2><p>Pick a conversation to start reading or send a message.</p></div>';
+      }
+    } catch (err) {
+      el.conversationsList.innerHTML = '<div class="empty" style="margin:18px 8px"><strong>Could not load conversations</strong>' + esc(err.message) + '</div>';
+    }
+  }
+
+  async function openConversation(id) {
+    if (!id) return;
+    currentConversationId = id;
+    el.messagePanel.className = 'message-panel';
+    el.messagePanel.innerHTML = '<div class="messages-empty" style="margin:auto"><h2 style="color:var(--text);margin:0 0 6px">Loading conversation…</h2><p>Pulling the thread up.</p></div>';
+    try {
+      const data = await api('/api/conversations/' + encodeURIComponent(id));
+      currentConversation = data.conversation;
+      renderConversation(data.conversation);
+      await markConversationRead(id);
+      loadConversations();
+    } catch (err) {
+      currentConversationId = null;
+      currentConversation = null;
+      el.messagePanel.className = 'message-panel empty';
+      el.messagePanel.innerHTML = '<div class="messages-empty"><h2 style="color:var(--text);margin:0 0 6px">Could not open conversation</h2><p>' + esc(err.message) + '</p></div>';
+      toast(err.message, 'error');
+    }
+  }
+
+  async function markConversationRead(id) {
+    try {
+      await api('/api/conversations/' + encodeURIComponent(id) + '/read', { method: 'POST', body: {} });
+      loadConversations();
+    } catch (_) {}
+  }
+
+  function renderConversation(conv) {
+    if (!conv) return;
+    const peer = conv.peer || {};
+    const pending = conv.requestStatus === 'pending';
+    const isSender = conv.created_by === me.id;
+    const showComposer = !pending || isSender;
+    el.messagePanel.className = 'message-panel';
+    el.messagePanel.innerHTML = '' +
+      '<div class="message-head">' +
+        '<div class="message-peer">' + avatar(peer, 'sm') + '<div><h2>' + esc(peer.displayName || peer.username || 'User') + '</h2><p>' + onlineBadge(peer) + (pending ? '<span class="status-pill pending">Message request</span>' : '') + '</p></div>' +
+      '</div>' +
+      '<button class="btn btn-ghost btn-sm" id="refreshConversation" type="button">Refresh</button>' +
+      '</div>' +
+      (pending ? (isSender
+        ? '<div class="dm-request"><div><strong>Message request sent</strong><small>Waiting for the other person to accept. You can keep messaging until then.</small></div></div>'
+        : '<div class="dm-request"><div><strong>Message request received</strong><small>Accept to start chatting with this person.</small></div><button class="btn btn-primary btn-sm" data-accept-conv="' + esc(conv.id) + '" type="button">Accept</button></div>')
+      : '') +
+      '<div class="message-body"><div class="messages" id="messageList"></div></div>' +
+      (showComposer ? '<form class="composer" id="messageForm"><input id="messageInput" placeholder="Message ' + esc(peer.displayName || peer.username || 'they') + '…" autocomplete="off" maxlength="4000"><button class="btn btn-primary" type="submit">Send</button></form>' : '');
+
+    renderMessages(conv.messages || [], { initial: true });
+    el.messagePanel.querySelector('#refreshConversation').addEventListener('click', () => openConversation(currentConversationId));
+    const accept = el.messagePanel.querySelector('[data-accept-conv]');
+    if (accept) accept.addEventListener('click', () => acceptConversation(conv.id));
+    else {
+      el.messagePanel.querySelector('#messageForm').addEventListener('submit', sendMessage);
+      if (window.innerWidth > 720) setTimeout(() => el.messagePanel.querySelector('#messageInput')?.focus(), 60);
+    }
+  }
+
+  async function acceptConversation(id) {
+    try {
+      const data = await api('/api/conversations/' + encodeURIComponent(id) + '/accept', { method: 'POST', body: {} });
+      currentConversation = data.conversation;
+      renderConversation(data.conversation);
+      await markConversationRead(id);
+      loadConversations();
+      toast('Message request accepted');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function renderMessages(messages, { initial = false } = {}) {
+    const list = el.messagePanel.querySelector('#messageList');
+    if (!list) return;
+    if (initial) {
+      list.innerHTML = '';
+      renderedMessageIds.clear();
+    }
+    const additions = (messages || []).filter((m) => !renderedMessageIds.has(m.id));
+    additions.forEach((m) => {
+      list.insertAdjacentHTML('beforeend', messageHtml(m));
+      renderedMessageIds.add(m.id);
+    });
+    const body = el.messagePanel.querySelector('.message-body');
+    if (initial || !body || body.scrollHeight - body.scrollTop - body.clientHeight < 260) {
+      if (body) body.scrollTop = body.scrollHeight;
+      else list.scrollTop = list.scrollHeight;
+    }
+  }
+
+  async function loadMessages() {
+    if (!currentConversationId || messagesLoading) return;
+    messagesLoading = true;
+    try {
+      const data = await api('/api/conversations/' + encodeURIComponent(currentConversationId));
+      currentConversation = data.conversation;
+      renderMessages(data.conversation.messages || []);
+      if (data.conversation.unread) await markConversationRead(currentConversationId);
+    } catch (_) {
+      // keep the current thread if a poll fails
+    } finally {
+      messagesLoading = false;
+    }
+  }
+
+  async function sendMessage(e) {
+    e.preventDefault();
+    if (!currentConversationId) return;
+    const input = el.messagePanel.querySelector('#messageInput');
+    const body = input.value.trim();
+    if (!body) return;
+    input.value = '';
+    try {
+      const data = await api('/api/conversations/' + encodeURIComponent(currentConversationId) + '/messages', {
+        method: 'POST',
+        body: { body },
+      });
+      const msg = data.message;
+      if (msg && !renderedMessageIds.has(msg.id)) {
+        const list = el.messagePanel.querySelector('#messageList');
+        if (list) {
+          list.insertAdjacentHTML('beforeend', messageHtml(msg));
+          renderedMessageIds.add(msg.id);
+        }
+        const messageBody = el.messagePanel.querySelector('.message-body');
+        if (messageBody) messageBody.scrollTop = messageBody.scrollHeight;
+      }
+      loadConversations();
+    } catch (err) {
+      input.value = body;
+      toast(err.message, 'error');
+    }
+  }
+
+  function startMessagePolls() {
+    if (!conversationPollTimer) conversationPollTimer = setInterval(loadConversations, 5000);
+    if (!messagePollTimer) messagePollTimer = setInterval(() => { if (currentConversationId) loadMessages(); }, 5000);
+  }
+
+  function stopMessagePolls() {
+    if (conversationPollTimer) clearInterval(conversationPollTimer);
+    if (messagePollTimer) clearInterval(messagePollTimer);
+    conversationPollTimer = null;
+    messagePollTimer = null;
+  }
+
+  async function loadDiscover(mode = discoveryMode) {
+    discoveryMode = mode;
+    $$('.filter', el.discoveryFilters).forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+    el.discoveryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>Loading people…</strong>Pulling live profiles.</div>';
+    try {
+      const data = await api('/api/discovery?mode=' + encodeURIComponent(mode) + '&limit=24');
+      if (!data.users || !data.users.length) {
+        el.discoveryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>No one here right now</strong>Try another filter, or come back shortly.</div>';
+        return;
+      }
+      el.discoveryGrid.innerHTML = data.users.map(profileCard).join('');
+    } catch (err) {
+      el.discoveryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>Could not load people</strong>' + esc(err.message) + '</div>';
+    }
+  }
+
+  async function loadRooms() {
+    try {
+      const data = await api('/api/rooms');
+      const rooms = data.rooms || [];
+      if (!rooms.length) {
+        el.roomsList.innerHTML = '<div class="empty" style="margin:18px 8px"><strong>No rooms yet</strong>Create the first one.</div>';
+        return;
+      }
+      el.roomsList.innerHTML = rooms.map((room) => {
+        const live = !!room.is_live;
+        const count = (room.members || []).length;
+        return '<button type="button" class="room-row' + (currentRoomId === room.id ? ' active' : '') + '" data-room="' + esc(room.id) + '">' +
+          '<span class="room-live ' + (live ? '' : 'idle') + '"></span>' +
+          '<span><strong>' + esc(room.title) + '</strong><br><span class="small">' + esc(room.category || 'General') + ' · ' + count + ' in room</span></span>' +
+          '<span class="small muted">' + (live ? 'Live' : '—') + '</span>' +
+        '</button>';
+      }).join('');
+    } catch (err) {
+      el.roomsList.innerHTML = '<div class="empty" style="margin:18px 8px"><strong>Could not load rooms</strong>' + esc(err.message) + '</div>';
+    }
+  }
+
+  async function openRoom(id) {
+    if ((groupCallInCall || groupCallRoomId) && groupCallRoomId && groupCallRoomId !== id) {
+      wsSend({ type: 'room:call:leave', roomId: groupCallRoomId });
+      groupCleanup();
+    }
+    currentRoomId = id;
+    try {
+      await api('/api/rooms/' + id + '/join', { method: 'POST', body: {} });
+    } catch (err) {
+      toast(err.message, 'error');
+      loadRooms();
+      return;
+    }
+    const data = await api('/api/rooms/' + id);
+    currentRoom = data.room;
+    renderRoom(currentRoom);
+    loadRooms();
+    startRoomPoll();
+  }
+
+  function messageHtml(msg) {
+    const user = msg.user || {};
+    const mine = msg.mine;
+    const deleted = !!(msg.deleted_at || msg.deleted);
+    const moderated = !!msg.moderated;
+    const time = msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    const body = deleted
+      ? '<span class="deleted-note">Message deleted</span>'
+      : moderated
+        ? '<span class="moderated-note">Message removed for moderation</span>'
+        : esc(msg.body);
+    return '<div class="message' + (mine ? ' mine' : '') + '" data-message-id="' + esc(msg.id) + '">' +
+      (mine ? '' : avatar(user, '')) +
+      '<div>' +
+        '<p class="message-meta">' + esc(mine ? 'You' : (user.displayName || user.username || 'User')) + ' · ' + esc(time) + '</p>' +
+        '<div class="message-bubble">' + body + '</div>' +
+        (mine && !deleted && !moderated
+          ? '<div class="message-actions"><button type="button" data-edit-message="' + esc(msg.id) + '" title="Edit message">✎</button><button type="button" data-delete-message="' + esc(msg.id) + '" title="Delete message">🗑</button></div>'
+          : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  async function editMessage(id) {
+    const node = el.messagePanel.querySelector('[data-message-id="' + CSS.escape(id) + '"]');
+    if (!node) return;
+    const current = node.querySelector('.message-bubble')?.textContent || '';
+    const next = prompt('Edit message', current);
+    if (next === null) return;
+    const body = next.trim();
+    if (!body || body === current) return;
+    try {
+      const data = await api('/api/messages/' + encodeURIComponent(id), { method: 'PATCH', body: { body } });
+      node.outerHTML = messageHtml(data.message);
+      loadConversations();
+      toast('Message updated');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function deleteMessage(id) {
+    if (!confirm('Delete this message?')) return;
+    try {
+      const data = await api('/api/messages/' + encodeURIComponent(id), { method: 'DELETE' });
+      void data;
+      const node = el.messagePanel.querySelector('[data-message-id="' + CSS.escape(id) + '"]');
+      if (node) node.remove();
+      loadConversations();
+      toast('Message deleted');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function renderRoom(room) {
+    const members = room.members || [];
+    const isMember = !!room.isMember;
+        const call = room.call || null;
+        const callParticipants = call && (call.participantUsers || call.participants) || [];
+        const callInLocal = groupCallInCall && groupCallRoomId === room.id;
+        const callBar = isMember
+          ? '<div class="group-call-bar" id="groupCallBar">' +
+              '<div><strong>' + (call ? 'Group call in progress' : 'Group call') + '</strong><span>' +
+                (call ? callParticipants.length + ' participant' + (callParticipants.length === 1 ? '' : 's') : 'No call started yet') +
+                (callInLocal ? ' · you are in this call' : '') +
+              '</span></div>' +
+              '<div class="group-call-actions">' +
+                (!call ? '<button class="btn btn-primary btn-sm" data-call-start>Start group call</button>' : '') +
+                (call && !callInLocal ? '<button class="btn btn-primary btn-sm" data-call-join>Join call</button>' : '') +
+                (callInLocal ? '<button class="btn btn-ghost btn-sm" data-call-leave>Leave call</button>' : '') +
+                (call ? '<button class="btn btn-danger btn-sm" data-call-end>End call</button>' : '') +
+                (call ? '<button class="btn btn-ghost btn-sm" data-call-invite>Invite</button>' : '') +
+              '</div>' +
+            '</div>'
+          : '<div class="group-call-bar no-call" id="groupCallBar">' +
+              '<div><strong>Group call</strong><span>Start a group call for this room.</span></div>' +
+              '<div class="group-call-actions"><button class="btn btn-primary btn-sm" data-call-start>Start group call</button></div>' +
+            '</div>';
+        el.roomPanel.className = 'room-panel';
+        el.roomPanel.innerHTML = '' +
+          '<div class="room-head">' +
+            '<div><h2>' + esc(room.title) + '</h2><p>' + esc(room.category || 'General') + ' · ' + members.length + ' member' + (members.length === 1 ? '' : 's') + ' · ' + esc(room.description || 'No description') + '</p></div>' +
+            '<button class="btn btn-ghost btn-sm" id="leaveRoom">Leave</button>' +
+          '</div>' +
+          callBar +
+      '<div class="room-body">' +
+        (isMember
+          ? '<div class="messages" id="messageList">' + (room.messages || []).map(messageHtml).join('') + '</div>'
+          : '<div class="join-box"><p>You are not in this room yet. Join to read and send messages.</p><button class="btn btn-primary" id="joinRoomBtn">Join room</button></div>') +
+      '</div>' +
+      (isMember
+        ? '<div class="composer"><input id="messageInput" placeholder="Message this room…" autocomplete="off"><button class="btn btn-primary" id="sendMessageBtn">Send</button></div>'
+        : '') +
+      '<div id="roomMembers" style="padding:0 24px 18px;color:var(--muted);font-size:12px">' +
+        'Online: ' + esc(members.map((m) => (m.user && (m.user.displayName || m.user.username)) || 'member').slice(0, 8).join(', ')) + (members.length > 8 ? '…' : '') +
+      '</div>';
+
+    if (isMember) {
+      const list = $('#messageList');
+      if (list) list.scrollTop = list.scrollHeight;
+      const input = $('#messageInput');
+      if (input) {
+        input.focus();
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendRoomMessage();
+        });
+      }
+      $('#sendMessageBtn').addEventListener('click', sendRoomMessage);
+      const callBarNode = $('#groupCallBar');
+      if (callBarNode) {
+        callBarNode.querySelector('[data-call-start]')?.addEventListener('click', groupStartCall);
+        callBarNode.querySelector('[data-call-join]')?.addEventListener('click', groupJoinCall);
+        callBarNode.querySelector('[data-call-leave]')?.addEventListener('click', groupLeaveCall);
+        callBarNode.querySelector('[data-call-end]')?.addEventListener('click', groupEndCall);
+        callBarNode.querySelector('[data-call-invite]')?.addEventListener('click', groupInviteModal);
+      }
+      $('#leaveRoom').addEventListener('click', async () => {
+        try {
+          await api('/api/rooms/' + currentRoomId + '/leave', { method: 'POST', body: {} });
+          toast('Left the room');
+          currentRoom = null;
+          loadRooms();
+          el.roomPanel.className = 'room-panel empty';
+          el.roomPanel.innerHTML = '<div><h2 style="color:var(--text);margin:0 0 6px">Pick a room</h2><p>Choose a room from the left to read and join the conversation.</p></div>';
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    } else {
+      $('#joinRoomBtn').addEventListener('click', () => openRoom(currentRoomId));
+    }
+  }
+
+  async function sendRoomMessage() {
+    const input = $('#messageInput');
+    if (!input || !currentRoomId) return;
+    const body = input.value.trim();
+    if (!body) return;
+    try {
+      await api('/api/rooms/' + currentRoomId + '/messages', { method: 'POST', body: { body } });
+      input.value = '';
+      const data = await api('/api/rooms/' + currentRoomId);
+      currentRoom = data.room;
+      renderRoom(currentRoom);
+      startRoomPoll();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function startRoomPoll() {
+    if (roomPollTimer) clearInterval(roomPollTimer);
+    roomPollTimer = setInterval(async () => {
+      if (!currentRoomId) return;
+      try {
+        const data = await api('/api/rooms/' + currentRoomId);
+        currentRoom = data.room;
+        if (currentRoom.isMember) renderRoom(currentRoom);
+      } catch (_) {
+        // keep polling; transient network errors should not kill the panel
+      }
+    }, 5000);
+  }
+
+  async function loadMarket() {
+    try {
+      const data = await api('/api/marketplace?limit=30');
+      const items = data.items || [];
+      if (!items.length) {
+        el.marketGrid.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>The marketplace is empty</strong>Be the first to list something.</div>';
+        return;
+      }
+      el.marketGrid.innerHTML = items.map((item) => {
+          return '<article class="market-card" data-item="' + esc(item.id) + '">' +
+                '<div class="market-thumb">' +
+                  '<img src="' + esc(item.imageUrl || 'https://picsum.photos/seed/vex/' + esc(item.id) + '/900/1100') + '" alt="" loading="lazy">' +
+            '<span class="market-badge">' + esc(item.condition || 'new') + '</span>' +
+          '</div>' +
+          '<div class="market-body">' +
+            '<h3>' + esc(item.title) + '</h3>' +
+            '<div class="market-price"><span class="price">' + money(item.price) + '</span><span class="market-seller">@' + esc(item.seller?.username || 'seller') + '</span></div>' +
+            '<div class="market-seller">' + esc(item.category || 'Other') + ' · ' + esc(item.location || 'Remote') + '</div>' +
+            '<div class="market-foot">' +
+              '<button class="fav-btn ' + (item.isFavorite ? 'active' : '') + '" data-fav="' + esc(item.id) + '">♡ ' + (item.favoriteCount || 0) + '</button>' +
+              '<button class="btn btn-primary btn-sm" data-open-item="' + esc(item.id) + '">View & buy</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    } catch (err) {
+      el.marketGrid.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>Could not load marketplace</strong>' + esc(err.message) + '</div>';
+    }
+  }
+
+  async function openItem(id) {
+    try {
+      const data = await api('/api/marketplace/' + id);
+      const item = data.item;
+      const fav = !!item.isFavorite;
+      openModal('' +
+        '<div class="modal-head"><h3>Listing details</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+        '<div class="modal-body">' +
+          '<div class="detail-grid">' +
+                      '<img src="' + esc(item.imageUrl || 'https://picsum.photos/seed/vex/' + esc(item.id) + '/900/1100') + '" alt="">' +
+            '<div>' +
+              '<p class="kicker">' + esc(item.category || 'Other') + ' · ' + esc(item.condition || 'new') + '</p>' +
+              '<h2 class="detail-title">' + esc(item.title) + '</h2>' +
+              '<p class="detail-sub">' + esc(item.location || 'Remote') + '</p>' +
+              '<p class="detail-price">' + money(item.price) + '</p>' +
+              '<div class="detail-meta">' +
+                '<div>Seller: <strong>@' + esc(item.seller?.username || 'unknown') + '</strong></div>' +
+                '<div>Favorites: <strong>' + (item.favoriteCount || 0) + '</strong></div>' +
+                '<div>Status: <strong>' + esc(item.status || 'available') + '</strong></div>' +
+              '</div>' +
+              '<p class="detail-desc">' + esc(item.description || 'No description provided.') + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button class="btn btn-ghost" id="favBtn">' + (fav ? '♡ Favorited' : '♡ Favorite') + '</button>' +
+          '<button class="btn btn-primary" id="buyBtn"' + (item.status !== 'available' ? ' disabled' : '') + '>Buy now</button>' +
+        '</div>', true);
+
+      $('#closeModal').addEventListener('click', closeModal);
+      $('#favBtn').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/marketplace/' + id + '/favorite', { method: 'POST', body: {} });
+          $('#favBtn').textContent = data.favorited ? '♡ Favorited' : '♡ Favorite';
+          toast(data.favorited ? 'Added to favorites' : 'Removed from favorites');
+          loadMarket();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+      $('#buyBtn').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/marketplace/' + id + '/order', { method: 'POST', body: {} });
+          openModal('' +
+            '<div class="modal-head"><h3>Order placed</h3><button class="icon-btn" id="closeModal2" aria-label="Close">×</button></div>' +
+            '<div class="modal-body">' +
+              '<p class="kicker">Pending fulfillment</p>' +
+              '<h2 class="detail-title">' + esc(item.title) + '</h2>' +
+              '<p class="detail-sub">Order ' + esc(data.order?.id || '—') + '</p>' +
+              '<div class="detail-meta">' +
+                '<div>Total: <strong>' + money(item.price) + '</strong></div>' +
+                '<div>Status: <strong>' + esc(data.order?.status || 'pending') + '</strong></div>' +
+                '<div>The seller will review and fulfill or cancel the order.</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="modal-foot"><button class="btn btn-primary" id="closeModal2">Back to marketplace</button></div>', true);
+          $('#closeModal2').addEventListener('click', () => { closeModal(); loadMarket(); });
+          loadMarket();
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function loadProfile() {
+    try {
+      const [meData, friendsData, requestsData, ordersData] = await Promise.all([
+        api('/api/auth/me'),
+        api('/api/friends'),
+        api('/api/friends/requests'),
+        api('/api/marketplace/orders'),
+      ]);
+      const user = meData.user;
+      const friends = friendsData.friends || [];
+      const incoming = requestsData.incoming || [];
+      const outgoing = requestsData.outgoing || [];
+      const orders = ordersData.orders || [];
+      el.profileRoot.innerHTML = '' +
+        '<div class="profile-hero">' +
+          avatar(user, '') +
+          '<div style="flex:1"><h2>' + esc(user.displayName || user.username) + ' <span class="small muted">@' + esc(user.username) + '</span></h2>' +
+          '<p>' + esc(user.bio || 'No bio yet.') + '</p>' +
+          '<div class="card-stats" style="margin:12px 0 0">' +
+            '<span><strong>' + (user.stats?.friends ?? friends.length) + '</strong> friends</span>' +
+            '<span><strong>' + (user.stats?.matches ?? 0) + '</strong> matches</span>' +
+            '<span><strong>' + (user.stats?.posts ?? 0) + '</strong> posts</span>' +
+          '</div></div>' +
+          '<button class="btn btn-ghost btn-sm" id="logoutProfile">Log out</button>' +
+        '</div>' +
+        '<div class="profile-grid-2">' +
+          '<div class="panel"><h2>Friends</h2>' +
+            (friends.length ? friends.map((f) => '<div class="friend-row">' + avatar(f, '') + '<div><strong>' + esc(f.displayName || f.username) + '</strong><small>@' + esc(f.username) + '</small></div></div>').join('') : '<p class="muted">No friends yet. Connect from Discover.</p>') +
+          '</div>' +
+          '<div class="panel"><h2>Friend requests</h2>' +
+            (incoming.length + outgoing.length
+              ? incoming.map((r) => '<div class="friend-row">' + avatar(r, '') + '<div><strong>' + esc(r.displayName || r.username) + '</strong><small>Incoming request</small></div><button class="btn btn-primary btn-sm" data-accept="' + esc(r.id) + '">Accept</button><button class="btn btn-ghost btn-sm" data-decline="' + esc(r.id) + '">Decline</button></div>').join('') +
+                outgoing.map((r) => '<div class="friend-row">' + avatar(r, '') + '<div><strong>' + esc(r.displayName || r.username) + '</strong><small>Outgoing request</small></div></div>').join('')
+              : '<p class="muted">No pending requests.</p>') +
+          '</div>' +
+          '<div class="panel"><h2>Marketplace orders</h2>' +
+            (orders.length
+              ? '<div class="orders">' + orders.map((o) => '<div class="order"><div><strong>' + esc(o.item?.title || 'Item') + '</strong><small>Order ' + esc(o.id || '') + ' · ' + money(o.amount ?? o.totalPrice ?? o.price ?? o.item?.price ?? 0) + '</small></div><span class="status-pill ' + esc(o.status || 'pending') + '">' + esc(o.status || 'pending') + '</span></div>').join('') + '</div>'
+              : '<p class="muted">No orders yet.</p>') +
+          '</div>' +
+        '</div>';
+
+      $('#logoutProfile').addEventListener('click', logout);
+      $$('[data-accept]', el.profileRoot).forEach((b) => b.addEventListener('click', async () => {
+        try {
+          await api('/api/friends/' + b.dataset.accept + '/accept', { method: 'POST', body: {} });
+          toast('Friend request accepted');
+          loadProfile();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+      $$('[data-decline]', el.profileRoot).forEach((b) => b.addEventListener('click', async () => {
+        try {
+          await api('/api/friends/' + b.dataset.decline + '/decline', { method: 'POST', body: {} });
+          toast('Request declined');
+          loadProfile();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+    } catch (err) {
+      el.profileRoot.innerHTML = '<div class="empty"><strong>Could not load profile</strong>' + esc(err.message) + '</div>';
+    }
+  }
+
+  function openSellModal() {
+    openModal('' +
+      '<div class="modal-head"><h3>List an item</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="field full"><label for="sellTitle">Title</label><input id="sellTitle" maxlength="80" placeholder="Vintage camera" required></div>' +
+          '<div class="field"><label for="sellPrice">Price (USD)</label><input id="sellPrice" type="number" min="0.01" step="0.01" placeholder="45" required></div>' +
+          '<div class="field"><label for="sellCondition">Condition</label><select id="sellCondition"><option value="new">New</option><option value="like_new">Like new</option><option value="good" selected>Good</option><option value="fair">Fair</option><option value="poor">Poor</option></select></div>' +
+          '<div class="field"><label for="sellCategory">Category</label><select id="sellCategory"><option>Electronics</option><option>Fashion</option><option>Home & living</option><option>Photography</option><option>Sports & outdoors</option><option>Art & collectibles</option><option>Other</option></select></div>' +
+          '<div class="field full"><label for="sellDesc">Description</label><textarea id="sellDesc" rows="4" maxlength="1000" placeholder="Condition, details, what is included…"></textarea></div>' +
+          '<div class="field full"><label for="sellLocation">Location</label><input id="sellLocation" maxlength="80" placeholder="Portland, OR"></div>' +
+        '</div>' +
+        '<p class="form-note">This creates a live listing. Buyers can favorite and order it from the Marketplace tab.</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="closeModal">Cancel</button><button class="btn btn-primary" id="submitSell">List item</button></div>', true);
+
+    $('#closeModal').addEventListener('click', closeModal);
+    $('#submitSell').addEventListener('click', async () => {
+      const body = {
+        title: $('#sellTitle').value.trim(),
+        price: Number($('#sellPrice').value),
+        condition: $('#sellCondition').value,
+        category: $('#sellCategory').value,
+        description: $('#sellDesc').value.trim(),
+        location: $('#sellLocation').value.trim(),
+      };
+      if (!body.title || !Number.isFinite(body.price) || body.price <= 0) {
+        toast('Enter a title and a price above zero.', 'error');
+        return;
+      }
+      try {
+        await api('/api/marketplace', { method: 'POST', body });
+        toast('Listing created');
+        closeModal();
+        switchView('market');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  function openCreateRoomModal() {
+    openModal('' +
+      '<div class="modal-head"><h3>Create a room</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="field full"><label for="roomTitle">Room title</label><input id="roomTitle" maxlength="80" placeholder="Late-night game night" required></div>' +
+          '<div class="field"><label for="roomCategory">Category</label><select id="roomCategory"><option>General conversation</option><option>Gaming</option><option>Art & design</option><option>Music</option><option>Sports & outdoors</option><option>Dating for adults</option><option>Other</option></select></div>' +
+          '<div class="field"><label for="roomMax">Max people</label><input id="roomMax" type="number" min="2" max="20" value="8"></div>' +
+          '<div class="field full"><label for="roomDesc">Description</label><textarea id="roomDesc" rows="3" maxlength="500" placeholder="What happens in this room?"></textarea></div>' +
+        '</div>' +
+        '<p class="form-note">Public rooms are listed to everyone. Private rooms require a password.</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="closeModal">Cancel</button><button class="btn btn-primary" id="submitRoom">Create room</button></div>', true);
+
+    $('#closeModal').addEventListener('click', closeModal);
+    $('#submitRoom').addEventListener('click', async () => {
+      const body = {
+        title: $('#roomTitle').value.trim(),
+        description: $('#roomDesc').value.trim(),
+        category: $('#roomCategory').value,
+        maxParticipants: Number($('#roomMax').value) || 8,
+        visibility: 'public',
+      };
+      if (!body.title) { toast('Add a room title.', 'error'); return; }
+      try {
+        const data = await api('/api/rooms', { method: 'POST', body });
+        toast('Room created');
+        closeModal();
+        loadRooms();
+        openRoom(data.room.id);
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  function feedCommentHtml(comment) {
+    const c = comment || {};
+    return '<li class="feed-comment">' + avatar(c.user || {}, '') + '<span><strong>' + esc((c.user && (c.user.displayName || c.user.username)) || 'Someone') + '</strong> ' + esc(c.body || '') + '<small> ' + esc(c.createdAt || '') + '</small></span></li>';
+  }
+
+  function feedCard(post) {
+    const p = post || {};
+    const user = p.user || {};
+    const comments = Array.isArray(p.commentsList) ? p.commentsList : (Array.isArray(p.comments) ? p.comments : []);
+    const latest = comments[comments.length - 1];
+    const commentCount = p.commentCount != null ? p.commentCount : comments.length;
+    return '<article class="feed-card" data-post="' + esc(p.id) + '">' +
+      '<header class="feed-head">' + avatar(user, '') +
+        '<div><strong>' + esc(user.displayName || user.username || 'VEX member') + '</strong><small>' + esc(p.createdAt || 'Just now') + ' · ' + esc(p.location || 'VEX') + '</small></div>' +
+      '</header>' +
+      (p.mediaUrl
+        ? '<img class="feed-img" src="' + esc(p.mediaUrl) + '" alt="' + esc(p.caption || 'VEX moment') + '" loading="lazy">'
+        : '<div class="feed-img feed-img-placeholder">✦</div>') +
+      '<div class="feed-actions">' +
+        '<button type="button" data-like="' + esc(p.id) + '" class="' + (p.liked ? 'active' : '') + '">' + (p.liked ? '♥' : '♡') + ' ' + (p.likeCount || 0) + '</button>' +
+        '<button type="button" data-comment-toggle="' + esc(p.id) + '">💬 ' + commentCount + '</button>' +
+        '<button type="button" data-share="' + esc(p.id) + '">↗ Share</button>' +
+      '</div>' +
+      (p.caption ? '<p class="feed-caption"><strong>' + esc(user.displayName || user.username || 'VEX') + '</strong> ' + esc(p.caption) + '</p>' : '') +
+      '<ul class="feed-comments">' +
+        (comments.slice(-3).map(feedCommentHtml).join('') || '<li class="muted" style="padding:0 0 4px">No comments yet.</li>') +
+        (latest ? '<li class="muted">View all ' + commentCount + ' comments.</li>' : '') +
+      '</ul>' +
+      '<form class="feed-input" data-comment-form="' + esc(p.id) + '">' +
+        '<input type="text" maxlength="1000" placeholder="Add a comment…" aria-label="Comment on post" required>' +
+        '<button type="submit">Send</button>' +
+      '</form>' +
+    '</article>';
+  }
+
+  function storyCard(user, seen) {
+    const ring = seen ? 'story-ring seen' : 'story-ring';
+    return '<button type="button" class="story-card" data-story="' + esc(user.id) + '">' +
+      '<span class="' + ring + '"><span class="story-avatar">' + (user.avatarUrl ? '<img src="' + esc(user.avatarUrl) + '" alt="">' : esc(user.avatarEmoji || initialOf(user))) + '</span></span>' +
+      '<span class="story-name">' + esc(user.displayName || user.username || 'VEX') + '</span>' +
+    '</button>';
+  }
+
+  function renderStories() {
+    if (!feedStories.length) {
+      el.storiesScroll.innerHTML = '<div class="empty" style="grid-column:auto"><strong>No stories right now</strong>Come back after someone posts.</div>';
+      return;
+    }
+    el.storiesScroll.innerHTML = feedStories.map((entry) => storyCard(entry.user, entry.seen)).join('');
+  }
+
+  async function loadFeed() {
+    try {
+      const data = await api('/api/feed?limit=30');
+      feedPosts = data.posts || data.items || [];
+      el.feedGrid.innerHTML = feedPosts.length ? feedPosts.map(feedCard).join('') : '<div class="empty" style="grid-column:1/-1"><strong>Your feed is quiet</strong>Start a post or follow some people from Discover.</div>';
+    } catch (err) {
+      el.feedGrid.innerHTML = '<div class="empty" style="grid-column:1/-1"><strong>Could not load feed</strong>' + esc(err.message) + '</div>';
+    }
+    try {
+      const data = await api('/api/discovery?mode=online&limit=24');
+      feedStories = (data.users || []).map((user) => ({ user, seen: false }));
+      renderStories();
+    } catch (_) {
+      renderStories();
+    }
+  }
+
+  function communityAvatarHtml(community, size = '') {
+    return '<div class="avatar ' + size + '" style="--avatar:' + esc(community.avatarColor || community.avatar_color || '#7c3aed') + '">' + esc(community.avatarEmoji || community.avatar_emoji || '👥') + '</div>';
+  }
+
+  function renderCommunityList() {
+    if (!communities.length) {
+      el.communitiesList.innerHTML = '<div class="empty"><strong>No communities yet</strong>Create your own and bring people together.</div>';
+      return;
+    }
+    el.communitiesList.innerHTML = communities.map((community) => {
+      const active = currentCommunityId === community.id ? ' active' : '';
+      return '<button type="button" class="community-item' + active + '" data-community="' + esc(community.id) + '">' +
+        communityAvatarHtml(community) +
+        '<span class="community-item-copy"><strong>' + esc(community.name || 'Unnamed community') + '</strong>' +
+        '<small>' + esc(community.memberCount || 0) + ' members · ' + esc(community.postCount || 0) + ' posts</small></span>' +
+        (community.isMember ? '<span class="tiny muted">member</span>' : '<span class="tiny">join</span>') +
+      '</button>';
+    }).join('');
+  }
+
+  async function loadCommunities() {
+    try {
+      const data = await api('/api/communities?limit=50');
+      communities = data.communities || data.items || [];
+      if (!currentCommunityId && communities.length) currentCommunityId = communities[0].id;
+    } catch (err) {
+      communities = [];
+      el.communitiesList.innerHTML = '<div class="empty"><strong>Could not load communities</strong>' + esc(err.message) + '</div>';
+      return;
+    }
+    renderCommunityList();
+  }
+
+  async function openCommunity(id) {
+    if (!id) return;
+    currentCommunityId = id;
+    el.communityFeed.innerHTML = '<div class="empty">Loading community…</div>';
+    try {
+      const data = await api('/api/communities/' + encodeURIComponent(id));
+      currentCommunity = data.community || data;
+      communityFeedPosts = data.posts || [];
+      await loadCommunities();
+      renderCommunityList();
+      renderCommunityFeed();
+    } catch (err) {
+      currentCommunity = null;
+      el.communityFeed.innerHTML = '<div class="empty"><strong>Community unavailable</strong>' + esc(err.message) + '</div>';
+    }
+  }
+
+  function renderCommunityFeed() {
+    if (!currentCommunity) {
+      el.communityFeed.innerHTML = '<div class="empty"><strong>Pick a community</strong>Choose one from the list or create your own to start the conversation.</div>';
+      return;
+    }
+    const c = currentCommunity;
+    const member = !!c.isMember;
+    el.communityFeed.innerHTML = '' +
+      '<div class="community-hero">' +
+        '<div class="community-hero-copy">' + communityAvatarHtml(c) +
+          '<div><h2>' + esc(c.name || 'Unnamed community') + '</h2><p>' + esc(c.description || 'A community for people who care about ' + esc(c.topic || 'something shared') + '.</p>') +
+          '<div class="small muted" style="margin-top:6px">' + esc(c.memberCount || 0) + ' members · ' + esc(c.postCount || 0) + ' posts · ' + esc(c.visibility || 'public') + '</div>' +
+        '</div>' +
+        '<div class="community-hero-actions">' +
+          '<button type="button" class="btn ' + (member ? 'btn-ghost' : 'btn-primary') + '" id="communityJoinBtn">' + (member ? 'Leave community' : 'Join community') + '</button>' +
+          '<button type="button" class="btn" id="communityPostBtn">New post</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="community-posts">' + (communityFeedPosts.length ? communityFeedPosts.map(feedCard).join('') : '<div class="empty"><strong>No posts yet</strong>Start the thread and share something with the group.</div>') + '</div>';
+    $('#communityJoinBtn').addEventListener('click', toggleCommunityMember);
+    $('#communityPostBtn').addEventListener('click', openCommunityPostModal);
+  }
+
+  async function loadCommunityPosts() {
+    if (!currentCommunityId) return;
+    try {
+      const data = await api('/api/communities/' + encodeURIComponent(currentCommunityId));
+      currentCommunity = data.community || data;
+      communityFeedPosts = data.posts || [];
+      renderCommunityFeed();
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  async function toggleCommunityMember() {
+    if (!currentCommunity) return;
+    const next = !currentCommunity.isMember;
+    try {
+      const data = await api('/api/communities/' + encodeURIComponent(currentCommunity.id) + '/' + (next ? 'join' : 'leave'), { method: 'POST' });
+      currentCommunity = data.community || data;
+      communities = communities.map((c) => c.id === currentCommunity.id ? currentCommunity : c);
+      renderCommunityList();
+      renderCommunityFeed();
+      toast(next ? 'Joined community' : 'Left community');
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  function openCommunityPostModal() {
+    if (!currentCommunity) return;
+    openModal('' +
+      '<div class="modal-head"><h3>New community post</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="field full"><label for="communityPostCaption">Caption</label><textarea id="communityPostCaption" rows="4" maxlength="2000" placeholder="Share something with this community…"></textarea></div>' +
+        '<div class="field full"><label for="communityPostMedia">Image URL</label><input id="communityPostMedia" type="url" placeholder="https://example.com/photo.jpg or /uploads/photo.jpg">' +
+          '<p class="form-note">A media URL is required for community posts. Use a sample photo or your own image link.</p>' +
+        '</div>' +
+        '<div class="modal-row" style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="sampleCommunityMedia">Use sample photo</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="clearCommunityMedia">Clear</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="closeModal">Cancel</button><button class="btn btn-primary" id="submitCommunityPost">Post to community</button></div>', true);
+
+    $('#closeModal').addEventListener('click', closeModal);
+    $('#sampleCommunityMedia').addEventListener('click', () => { $('#communityPostMedia').value = 'https://picsum.photos/seed/community-post/900/1100'; });
+    $('#clearCommunityMedia').addEventListener('click', () => { $('#communityPostMedia').value = ''; });
+    $('#submitCommunityPost').addEventListener('click', async () => {
+      const body = {
+        caption: $('#communityPostCaption').value.trim(),
+        mediaUrl: $('#communityPostMedia').value.trim(),
+        mediaType: 'image',
+      };
+      if (!body.mediaUrl) { toast('Add an image URL first.', 'error'); return; }
+      try {
+        await api('/api/communities/' + encodeURIComponent(currentCommunity.id) + '/posts', { method: 'POST', body });
+        toast('Posted to community');
+        closeModal();
+        const data = await api('/api/communities/' + encodeURIComponent(currentCommunity.id));
+        currentCommunity = data.community || data;
+        communityFeedPosts = data.posts || [];
+        renderCommunityFeed();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  function openCreateCommunityModal() {
+    openModal('' +
+      '<div class="modal-head"><h3>Create a community</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="field full"><label for="communityName">Community name</label><input id="communityName" maxlength="80" placeholder="A cozy board game club" required></div>' +
+          '<div class="field full"><label for="communityDescription">Description</label><textarea id="communityDescription" rows="3" maxlength="1000" placeholder="What is this community about?"></textarea></div>' +
+          '<div class="field"><label for="communityTopic">Topic</label><input id="communityTopic" maxlength="100" placeholder="Games, art, fitness…"></div>' +
+          '<div class="field"><label for="communityCategory">Category</label><input id="communityCategory" maxlength="40" placeholder="Hobbies"></div>' +
+          '<div class="field"><label for="communityVisibility">Visibility</label><select id="communityVisibility"><option value="public">Public</option><option value="private">Private</option></select></div>' +
+          '<div class="field"><label for="communityLimit">Member limit (0 = unlimited)</label><input id="communityLimit" type="number" min="0" value="0"></div>' +
+          '<div class="field"><label for="communityEmoji">Avatar emoji</label><input id="communityEmoji" maxlength="20" value="👥"></div>' +
+          '<div class="field"><label for="communityColor">Avatar color</label><input id="communityColor" type="color" value="#7c3aed"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="closeModal">Cancel</button><button class="btn btn-primary" id="submitCommunity">Create community</button></div>', true);
+
+    $('#closeModal').addEventListener('click', closeModal);
+    $('#submitCommunity').addEventListener('click', async () => {
+      const body = {
+        name: $('#communityName').value.trim(),
+        description: $('#communityDescription').value.trim(),
+        topic: $('#communityTopic').value.trim(),
+        category: $('#communityCategory').value.trim(),
+        visibility: $('#communityVisibility').value,
+        member_limit: Number($('#communityLimit').value) || 0,
+        avatar_emoji: $('#communityEmoji').value.trim() || '👥',
+        avatar_color: $('#communityColor').value || '#7c3aed',
+      };
+      if (!body.name) { toast('Add a community name.', 'error'); return; }
+      try {
+        const data = await api('/api/communities', { method: 'POST', body });
+        closeModal();
+        currentCommunity = data.community;
+        currentCommunityId = data.community.id;
+        communities = [data.community].concat(communities);
+        renderCommunityList();
+        renderCommunityFeed();
+        toast('Community created');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  function openStory(userId) {
+    const post = feedPosts.find((item) => item.user && (item.user.id === userId || item.user.username === userId));
+    if (!post) {
+      toast('No story yet from this person.', 'error');
+      return;
+    }
+    const user = post.user || {};
+    openModal('' +
+      '<div class="modal-head"><h3>Story</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<div class="modal-body story-viewer">' +
+        (post.mediaUrl ? '<img src="' + esc(post.mediaUrl) + '" alt="">' : '<div class="feed-img feed-img-placeholder">✦</div>') +
+        '<div><strong>' + esc(user.displayName || user.username || 'VEX') + '</strong><div class="small muted">' + esc(post.createdAt || '') + '</div></div>' +
+        (post.caption ? '<p class="feed-caption" style="padding:0">' + esc(post.caption) + '</p>' : '') +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="closeModal">Close</button></div>', true);
+    $('#closeModal').addEventListener('click', closeModal);
+  }
+
+  function openPostModal() {
+    openModal('' +
+      '<div class="modal-head"><h3>New post</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="field full"><label for="postCaption">Caption</label><textarea id="postCaption" rows="4" maxlength="2000" placeholder="What is happening in VEX?"></textarea></div>' +
+        '<div class="field full"><label for="postMedia">Image URL</label><input id="postMedia" type="url" placeholder="https://example.com/photo.jpg or /uploads/photo.jpg">' +
+          '<p class="form-note">Paste an image link, or use a sample photo. The upload endpoint accepts base64 too.</p>' +
+        '</div>' +
+        '<div class="modal-row" style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="samplePostMedia">Use sample photo</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="clearPostMedia">Clear</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="closeModal">Cancel</button><button class="btn btn-primary" id="submitPost">Publish post</button></div>', true);
+
+    $('#closeModal').addEventListener('click', closeModal);
+    $('#samplePostMedia').addEventListener('click', () => { $('#postMedia').value = 'https://picsum.photos/seed/vex-post/900/1100'; });
+    $('#clearPostMedia').addEventListener('click', () => { $('#postMedia').value = ''; });
+    $('#submitPost').addEventListener('click', async () => {
+      const body = {
+        caption: $('#postCaption').value.trim(),
+        mediaUrl: $('#postMedia').value.trim(),
+        mediaType: 'image',
+      };
+      if (!body.mediaUrl) { toast('Add an image URL first.', 'error'); return; }
+      try {
+        await api('/api/posts', { method: 'POST', body });
+        toast('Post published');
+        closeModal();
+        switchView('feed');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  }
+
+  function connectSocket() {
+    if (!me || !token) return;
+    if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    socket = new WebSocket(proto + '//' + location.host + '/ws');
+    socket.onopen = () => {
+      socketRetry = 0;
+      socket.send(JSON.stringify({ type: 'auth', token }));
+    };
+    socket.onmessage = (event) => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch { return; }
+      handleSocketEvent(msg);
+    };
+    socket.onclose = () => {
+      socket = null;
+      if (me) setTimeout(connectSocket, 2500);
+    };
+    socket.onerror = () => { if (socket) socket.close(); };
+  }
+
+  function wsSend(payload) {
+    if (socket && socket.readyState === 1) socket.send(JSON.stringify(payload));
+  }
+
+  function setRandomStatus(text) {
+    const status = $('#randomStatus');
+    if (status) status.textContent = text;
+  }
+
+  function setRandomButtons(state) {
+    const start = $('#randomStartBtn');
+    const next = $('#randomNextBtn');
+    const end = $('#randomEndBtn');
+    if (start) start.hidden = state !== 'idle';
+    if (next) next.hidden = state !== 'ended';
+    if (end) end.hidden = state === 'idle' || state === 'ended';
+  }
+
+  function appendRandomMessage(message) {
+    const box = $('#randomMessages');
+    if (!box || !message) return;
+    const mine = message.senderId === me.id;
+    const node = document.createElement('div');
+    node.className = 'random-msg' + (mine ? ' mine' : '');
+    node.textContent = (mine ? 'You: ' : ((message.partner && message.partner.displayName) || 'Stranger') + ': ') + message.body;
+    box.appendChild(node);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function getRandomMedia() {
+    if (localStream) return localStream;
+    const voiceOnly = $('#randomVoiceOnly').checked;
+    localStream = await navigator.mediaDevices.getUserMedia({ video: !voiceOnly, audio: true });
+    const local = $('#localVideo');
+    if (local) local.srcObject = localStream;
+    return localStream;
+  }
+
+  function createRandomPeer() {
+    peerConnection = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    peerConnection.ontrack = (event) => {
+      const peer = $('#peerVideo');
+      if (peer) peer.srcObject = event.streams[0];
+    };
+    peerConnection.onicecandidate = (event) => {
+      if (event.candidate && activeCallId && randomPartnerId) {
+        wsSend({ type: 'signal', to: randomPartnerId, callId: activeCallId, data: { type: 'candidate', candidate: event.candidate } });
+      }
+    };
+    peerConnection.onconnectionstatechange = () => {
+      if (!peerConnection) return;
+      if (peerConnection.connectionState === 'connected') setRandomStatus('Video connected');
+      if (peerConnection.connectionState === 'failed') endRandomCall('connection failed', false);
+    };
+    if (localStream) localStream.getTracks().forEach((track) => peerConnection.addTrack(track, localStream));
+  }
+
+  async function ensureRandomLocal() {
+    if (!peerConnection) createRandomPeer();
+    if (!localStream) await getRandomMedia();
+    if (peerConnection && localStream) {
+      localStream.getTracks().forEach((track) => {
+        if (!peerConnection.getSenders().some((sender) => sender.track === track)) peerConnection.addTrack(track, localStream);
+      });
+    }
+  }
+
+  async function beginRandomOffer() {
+    if (!activeCallId) return;
+    try {
+      await ensureRandomLocal();
+      if (!peerConnection || !localStream) return;
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      wsSend({ type: 'signal', to: randomPartnerId, callId: activeCallId, data: { type: 'offer', sdp: offer.sdp } });
+      setRandomStatus('Waiting for them to accept…');
+    } catch (err) {
+      setRandomStatus('Camera/microphone unavailable: ' + err.message + ' You can still chat.');
+    }
+  }
+
+  async function handleRandomSignal(data) {
+    try {
+      if (!peerConnection && (data.type === 'offer' || data.type === 'answer')) createRandomPeer();
+      if (!peerConnection) return;
+      if (data.type === 'candidate') {
+        await peerConnection.addIceCandidate(data.candidate);
+      } else if (data.type === 'offer') {
+        await ensureRandomLocal();
+        await peerConnection.setRemoteDescription(data);
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+        wsSend({ type: 'signal', to: randomPartnerId, callId: activeCallId, data: { type: 'answer', sdp: answer.sdp } });
+        setRandomStatus('Video connected');
+      } else if (data.type === 'answer') {
+        await peerConnection.setRemoteDescription(data);
+      }
+    } catch (err) {
+      setRandomStatus('Signaling error: ' + err.message);
+    }
+  }
+
+  function endRandomCall(reason, keepChat = true) {
+    if (peerConnection) { peerConnection.close(); peerConnection = null; }
+    if (localStream) {
+      localStream.getTracks().forEach((track) => track.stop());
+      localStream = null;
+    }
+    const local = $('#localVideo');
+    const peer = $('#peerVideo');
+    if (local) local.srcObject = null;
+    if (peer) peer.srcObject = null;
+    activeCallId = null;
+    setRandomButtons(keepChat ? 'ended' : 'idle');
+    setRandomStatus((reason ? reason.charAt(0).toUpperCase() + reason.slice(1) + '. ' : '') + (keepChat ? 'Press Next person or start again.' : 'You left. Start again when ready.'));
+  }
+
+  function groupLabel(user) {
+    return (user && (user.displayName || user.username)) || 'Participant';
+  }
+
+  function groupEntry(userId) {
+    return groupPeers.get(userId) || null;
+  }
+
+  function groupAddLocalTracks(pc) {
+    if (!groupLocalStream || !pc) return;
+    groupLocalStream.getTracks().forEach((track) => {
+      if (!pc.getSenders().some((sender) => sender.track === track)) pc.addTrack(track, groupLocalStream);
+    });
+  }
+
+  function groupSetupPeer(userId) {
+    if (userId === me.id || groupCallRoomId !== currentRoomId) return null;
+    let entry = groupEntry(userId);
+    if (entry) return entry;
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    entry = { pc, stream: null, pendingCandidates: [], initiated: false };
+    groupPeers.set(userId, entry);
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        wsSend({ type: 'room:call:signal', roomId: groupCallRoomId, to: userId, data: { type: 'candidate', candidate: event.candidate } });
+      }
+    };
+    pc.ontrack = (event) => {
+      if (event.streams && event.streams[0]) entry.stream = event.streams[0];
+      groupRenderGroupTiles();
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed' && groupCallInCall) {
+        // Keep the tile visible; the next participant change will rebuild the call UI.
+        groupSetGroupStatus('Connection issue with ' + groupLabel(groupParticipant(userId)) + '.');
+      }
+    };
+    groupAddLocalTracks(pc);
+    groupRenderGroupTiles();
+    return entry;
+  }
+
+  function groupParticipant(userId) {
+    return groupCallParticipants.find((p) => p.id === userId) || null;
+  }
+
+  function groupRenderGroupTiles() {
+    const grid = $('#groupCallGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const localTile = document.createElement('div');
+    localTile.className = 'group-tile';
+    localTile.dataset.user = me.id;
+    if (groupLocalStream) {
+      const localVideo = document.createElement('video');
+      localVideo.autoplay = true;
+      localVideo.muted = true;
+      localVideo.playsInline = true;
+      localVideo.srcObject = groupLocalStream;
+      localTile.appendChild(localVideo);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'group-tile-placeholder';
+      placeholder.textContent = '🎤 Camera off';
+      localTile.appendChild(placeholder);
+    }
+    const label = document.createElement('div');
+    label.className = 'group-tile-label';
+    label.textContent = 'You' + (groupCallInCall ? ' · in call' : '');
+    localTile.appendChild(label);
+    const localBadge = document.createElement('div');
+    localBadge.className = 'group-tile-badge';
+    localBadge.textContent = (groupLocalMuted ? '🔇 Muted' : '🎙 On') + ' · ' + (groupLocalCamera ? '📹 On' : '📵 Off');
+    localTile.appendChild(localBadge);
+    if (groupLocalMuted || !groupLocalCamera) localTile.classList.add('is-off');
+    grid.appendChild(localTile);
+
+    groupCallParticipants.forEach((p) => {
+      if (p.id === me.id) return;
+      const entry = groupEntry(p.id);
+      const tile = document.createElement('div');
+      tile.className = 'group-tile';
+      tile.dataset.user = p.id;
+      const media = groupCallMedia[p.id] || { audio: true, video: true };
+      if (entry && entry.stream) {
+        const video = document.createElement('video');
+        video.autoplay = true;
+        video.playsInline = true;
+        video.srcObject = entry.stream;
+        if (!media.video) video.style.opacity = '.55';
+        tile.appendChild(video);
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'group-tile-placeholder';
+        placeholder.textContent = groupCallInCall ? 'Connecting…' : 'Not in call';
+        tile.appendChild(placeholder);
+      }
+      const tileLabel = document.createElement('div');
+      tileLabel.className = 'group-tile-label';
+      const statusBits = [];
+      if (groupCallHands[p.id]) statusBits.push('🖐 Hand raised');
+      if (!media.audio) statusBits.push('🔇 Muted');
+      if (!media.video) statusBits.push('📵 Camera off');
+      tileLabel.textContent = groupLabel(p) + (statusBits.length ? ' · ' + statusBits.join(' · ') : '');
+      tile.appendChild(tileLabel);
+      if (groupCallHands[p.id] || !media.audio || !media.video) {
+        tile.classList.add('is-off');
+        if (groupCallHands[p.id]) tile.classList.add('is-hand');
+      }
+      const badge = document.createElement('div');
+      badge.className = 'group-tile-badge';
+      badge.textContent = groupCallHands[p.id] ? '🖐 Hand' : (media.audio && media.video ? '🎥' : (media.audio ? '🎤' : '📵'));
+      tile.appendChild(badge);
+      grid.appendChild(tile);
+    });
+    if (!groupCallParticipants.length) {
+      const empty = document.createElement('div');
+      empty.className = 'group-tile-placeholder';
+      empty.textContent = 'No participants yet';
+      grid.appendChild(empty);
+    }
+    if (groupCallInCall) {
+      groupSetGroupStatus('Connected with ' + Math.max(0, groupCallParticipants.length - 1) + ' other participant' + (groupCallParticipants.length === 2 ? '' : 's') + '.');
+    } else if (groupCallParticipants.length) {
+      groupSetGroupStatus('Group call in progress. Join when ready.');
+    }
+  }
+
+  function groupSetGroupStatus(text) {
+    const status = $('#groupCallStatus');
+    if (status) status.textContent = text;
+  }
+
+  function groupTickUpdate() {
+    const timer = $('#groupCallTimer');
+    if (!timer) return;
+    if (!groupCallStartedAt) { timer.textContent = '00:00'; return; }
+    const seconds = Math.max(0, Math.floor((Date.now() - groupCallStartedAt) / 1000));
+    timer.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function groupEnsureLocalMedia() {
+    if (groupLocalStream) return Promise.resolve(groupLocalStream);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      groupSetGroupStatus('Camera/microphone unavailable in this browser.');
+      return Promise.resolve(null);
+    }
+    return navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then((stream) => {
+        groupLocalStream = stream;
+        groupLocalCamera = stream.getVideoTracks().some((track) => track.enabled);
+        const video = $('#groupLocalVideo');
+        if (video) video.srcObject = stream;
+        groupRenderGroupTiles();
+        return stream;
+      })
+      .catch((videoErr) => {
+        return navigator.mediaDevices.getUserMedia({ audio: true })
+          .then((stream) => {
+            groupLocalStream = stream;
+            groupLocalCamera = false;
+            groupSetGroupStatus('Audio only. Camera or microphone permission was denied.');
+            const video = $('#groupLocalVideo');
+            if (video) video.srcObject = null;
+            groupRenderGroupTiles();
+            return stream;
+          })
+          .catch(() => {
+            groupLocalStream = null;
+            groupSetGroupStatus('Camera/microphone unavailable: ' + videoErr.message + ' You can still listen/join with audio only if allowed.');
+            return null;
+          });
+      });
+  }
+
+  async function groupInitiateOffers() {
+    if (!groupCallInCall || !groupCallRoomId) return;
+    await groupEnsureLocalMedia();
+    groupCallParticipants.forEach((p) => {
+      if (p.id === me.id) return;
+      const entry = groupSetupPeer(p.id);
+      if (!entry || entry.initiated) return;
+      entry.initiated = true;
+      entry.pc.createOffer().then((offer) => entry.pc.setLocalDescription(offer)).then(() => {
+        wsSend({ type: 'room:call:signal', roomId: groupCallRoomId, to: p.id, data: { type: 'offer', sdp: entry.pc.localDescription.sdp } });
+      }).catch((err) => groupSetGroupStatus('Connection error: ' + err.message));
+    });
+  }
+
+  async function groupHandleSignal(from, data) {
+    if (!groupCallInCall || groupCallRoomId !== currentRoomId) return;
+    try {
+      if (data.type === 'candidate') {
+        let entry = groupEntry(from);
+        if (!entry) return;
+        if (!entry.pc.remoteDescription) {
+          entry.pendingCandidates.push(data.candidate);
+        } else {
+          await entry.pc.addIceCandidate(data.candidate);
+        }
+        return;
+      }
+      if (data.type === 'offer') {
+        const entry = groupSetupPeer(from);
+        if (!entry) return;
+        await groupEnsureLocalMedia();
+        groupAddLocalTracks(entry.pc);
+        await entry.pc.setRemoteDescription(data);
+        while (entry.pendingCandidates.length) {
+          await entry.pc.addIceCandidate(entry.pendingCandidates.shift());
+        }
+        const answer = await entry.pc.createAnswer();
+        await entry.pc.setLocalDescription(answer);
+        wsSend({ type: 'room:call:signal', roomId: groupCallRoomId, to: from, data: { type: 'answer', sdp: answer.sdp } });
+        return;
+      }
+      if (data.type === 'answer') {
+        const entry = groupEntry(from);
+        if (!entry) return;
+        await entry.pc.setRemoteDescription(data);
+        while (entry.pendingCandidates.length) {
+          await entry.pc.addIceCandidate(entry.pendingCandidates.shift());
+        }
+      }
+    } catch (err) {
+      groupSetGroupStatus('Signaling error: ' + err.message);
+    }
+  }
+
+  function groupUpdateCallButtons() {
+    const join = $('#groupCallJoinBtn');
+    if (join) {
+      join.disabled = groupCallInCall;
+      join.textContent = groupCallInCall ? 'In call' : 'Join call';
+    }
+    const leave = $('#groupCallLeaveBtn');
+    if (leave) leave.textContent = 'Leave call';
+  }
+
+  function groupApplyCall(msg, localJoin) {
+    if (!msg || !msg.roomId) return;
+    if (currentRoomId !== msg.roomId) return;
+    groupCallId = msg.callId;
+    groupCallRoomId = msg.roomId;
+    groupCallHostId = msg.hostId || null;
+    groupCallParticipants = msg.participantUsers || msg.participants || [];
+    groupCallHands = msg.hands && typeof msg.hands === 'object' ? msg.hands : {};
+    groupCallMedia = msg.media && typeof msg.media === 'object' ? msg.media : {};
+    if (msg.startedAt) groupCallStartedAt = Date.parse(msg.startedAt);
+    if (groupTickTimer) clearInterval(groupTickTimer);
+    groupTickTimer = setInterval(groupTickUpdate, 1000);
+    groupTickUpdate();
+    if (groupJoinTimer) { clearTimeout(groupJoinTimer); groupJoinTimer = null; }
+    if (localJoin) groupCallInCall = true;
+    else if (msg.type === 'room:call:joined' && msg.userId === me.id) groupCallInCall = true;
+    else if (msg.type === 'room:call:started' && msg.hostId === me.id) groupCallInCall = true;
+    else if (msg.type === 'room:call:left' && !groupCallParticipants.some((p) => p.id === me.id)) groupCallInCall = false;
+    else groupCallInCall = groupCallParticipants.some((p) => p.id === me.id);
+    const overlay = $('#groupCallOverlay');
+    if (!overlay) return;
+    overlay.classList.remove('hidden');
+    groupUpdateCallButtons();
+    groupRenderGroupTiles();
+    if (groupCallInCall) {
+      if (localJoin) groupInitiateOffers();
+      groupSetGroupStatus('Connected with ' + Math.max(0, groupCallParticipants.length - 1) + ' other participant' + (groupCallParticipants.length === 2 ? '' : 's') + '.');
+    } else {
+      groupSetGroupStatus('Group call in progress. Join when ready.');
+    }
+  }
+
+  function groupCleanup() {
+    groupPeers.forEach((entry) => { try { entry.pc.close(); } catch (_) {} });
+    groupPeers.clear();
+    if (groupLocalStream) {
+      groupLocalStream.getTracks().forEach((track) => track.stop());
+      groupLocalStream = null;
+    }
+    groupCallInCall = false;
+    groupCallId = null;
+    groupCallRoomId = null;
+    groupCallHostId = null;
+    groupCallParticipants = [];
+    groupCallHands = {};
+    groupCallMedia = {};
+    groupCallStartedAt = null;
+    groupPendingInvite = null;
+    groupLocalMuted = false;
+    groupLocalCamera = true;
+    if (groupTickTimer) { clearInterval(groupTickTimer); groupTickTimer = null; }
+    if (groupJoinTimer) { clearTimeout(groupJoinTimer); groupJoinTimer = null; }
+    const overlay = $('#groupCallOverlay');
+    if (overlay) overlay.classList.add('hidden');
+    const grid = $('#groupCallGrid');
+    if (grid) grid.innerHTML = '';
+  }
+
+  function groupStartCall() {
+    if (!currentRoomId) return;
+    if (groupCallInCall && groupCallRoomId === currentRoomId) return;
+    groupCallRoomId = currentRoomId;
+    groupSetGroupStatus('Starting group call…');
+    wsSend({ type: 'room:call:start', roomId: currentRoomId });
+    groupEnsureLocalMedia().then(() => groupSendMediaState());
+  }
+
+  function groupJoinCall() {
+    if (!currentRoomId) return;
+    if (groupCallInCall) return;
+    groupCallRoomId = currentRoomId;
+    groupSetGroupStatus('Joining group call…');
+    wsSend({ type: 'room:call:join', roomId: currentRoomId });
+    groupEnsureLocalMedia().then(() => groupSendMediaState());
+    clearTimeout(groupJoinTimer);
+    groupJoinTimer = setTimeout(() => {
+      if (groupCallInCall) return;
+      groupSetGroupStatus('No group call is running in this room.');
+    }, 6000);
+  }
+
+  function groupLeaveCall() {
+    if (groupCallRoomId) wsSend({ type: 'room:call:leave', roomId: groupCallRoomId });
+    groupCleanup();
+    refreshRoomAfterCall();
+  }
+
+  function groupEndCall() {
+    if (groupCallRoomId) wsSend({ type: 'room:call:end', roomId: groupCallRoomId });
+    groupCleanup();
+    refreshRoomAfterCall();
+  }
+
+  async function refreshRoomAfterCall() {
+    if (!currentRoomId) return;
+    try {
+      const data = await api('/api/rooms/' + currentRoomId);
+      currentRoom = data.room;
+      renderRoom(currentRoom);
+    } catch (_) {}
+  }
+
+  function groupSendMediaState() {
+    if (!groupCallRoomId) return;
+    wsSend({ type: 'room:call:media', roomId: groupCallRoomId, audio: !groupLocalMuted, video: groupLocalCamera });
+  }
+
+  function groupToggleMute() {
+    if (!groupLocalStream) return;
+    groupLocalMuted = !groupLocalMuted;
+    groupLocalStream.getAudioTracks().forEach((track) => { track.enabled = !groupLocalMuted; });
+    groupCallMedia[me.id] = { audio: !groupLocalMuted, video: groupLocalCamera };
+    const btn = $('#groupCallMuteBtn');
+    if (btn) btn.textContent = groupLocalMuted ? '🔇' : '🎙';
+    groupSendMediaState();
+    groupRenderGroupTiles();
+  }
+
+  function groupToggleCamera() {
+    if (!groupLocalStream) return;
+    const track = groupLocalStream.getVideoTracks()[0];
+    if (!track) { groupLocalCamera = false; groupCallMedia[me.id] = { audio: !groupLocalMuted, video: false }; groupSendMediaState(); groupRenderGroupTiles(); return; }
+    groupLocalCamera = !groupLocalCamera;
+    track.enabled = groupLocalCamera;
+    groupCallMedia[me.id] = { audio: !groupLocalMuted, video: groupLocalCamera };
+    const btn = $('#groupCallCameraBtn');
+    if (btn) btn.textContent = groupLocalCamera ? '📹' : '📵';
+    groupSendMediaState();
+    groupRenderGroupTiles();
+  }
+
+  function groupToggleHand() {
+    if (!groupCallInCall || !groupCallRoomId || !groupLocalStream) {
+      groupSetGroupStatus('Join the call before raising your hand.');
+      return;
+    }
+    groupCallHands[me.id] = !groupCallHands[me.id];
+    wsSend({ type: 'room:call:hand', roomId: groupCallRoomId, hand: !!groupCallHands[me.id] });
+    groupRenderGroupTiles();
+  }
+
+  function groupInviteModal() {
+    if (!groupCallRoomId) {
+      openModal('<div class="modal-head"><h3>Invite to this group call</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+        '<p style="color:var(--muted)">Start or join a group call in this room first, then invite room members.</p>' +
+        '<div class="modal-foot"></div>', true);
+      $('#closeModal').addEventListener('click', closeModal);
+      return;
+    }
+    const members = ((currentRoom && currentRoom.members) || []).map((m) => m.user || m).filter((u) => u && u.id && u.id !== me.id);
+    const list = members.length
+      ? '<div id="inviteList" class="invite-list">' + members.map((u) => '<button type="button" class="invite-person" data-invite-user="' + esc(u.id) + '">' + esc(u.displayName || u.username || 'Member') + '</button>').join('') + '</div>'
+      : '<p style="color:var(--muted)">No other room members to invite yet.</p>';
+    openModal('<div class="modal-head"><h3>Invite to this group call</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<p style="color:var(--muted);line-height:1.5">They will get an invite and can join this call from the room.</p>' + list +
+      '<div class="modal-foot"><button class="btn btn-primary" id="closeModal">Done</button></div>', true);
+    $('#inviteList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-invite-user]');
+      if (!btn) return;
+      wsSend({ type: 'room:call:invite', roomId: groupCallRoomId, userId: btn.dataset.inviteUser });
+      closeModal();
+      toast('Invite sent.', 'ok');
+    });
+    $('#closeModal').addEventListener('click', closeModal);
+  }
+
+  function groupIncomingInviteModal(invite) {
+    const who = (invite.inviter && (invite.inviter.displayName || invite.inviter.username)) || 'A participant';
+    openModal('<div class="modal-head"><h3>Group call invite</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>' +
+      '<p><strong id="inviteRoomTitle">' + esc(invite.roomTitle || 'Room') + '</strong> has an active group call.<br>' +
+      'Invited by <strong>' + esc(who) + '</strong>.</p>' +
+      '<div class="modal-foot"><button class="btn btn-ghost" id="declineInvite">Decline</button><button class="btn btn-primary" id="acceptInvite">Join call</button></div>', true);
+    $('#acceptInvite')?.addEventListener('click', () => { closeModal(); groupAcceptInvite(invite); });
+    $('#declineInvite')?.addEventListener('click', closeModal);
+    $('#closeModal').addEventListener('click', closeModal);
+  }
+
+  async function groupAcceptInvite(invite) {
+    if (!invite || !invite.roomId) return;
+    if (currentRoomId !== invite.roomId) {
+      try {
+        await api('/api/rooms/' + invite.roomId + '/join', { method: 'POST', body: {} });
+        currentRoomId = invite.roomId;
+        const data = await api('/api/rooms/' + invite.roomId);
+        currentRoom = data.room;
+        renderRoom(currentRoom);
+      } catch (err) {
+        toast(err.message || 'Could not join the room.', 'error');
+        return;
+      }
+    }
+    groupCallRoomId = invite.roomId;
+    groupSetGroupStatus('Joining group call…');
+    wsSend({ type: 'room:call:join', roomId: invite.roomId });
+    groupEnsureLocalMedia().then(() => groupSendMediaState());
+  }
+
+  function handleGroupCallMessage(msg) {
+    switch (msg.type) {
+      case 'room:call:started':
+        groupApplyCall(msg, msg.hostId === me.id);
+        break;
+      case 'room:call:start-ok':
+        groupApplyCall(msg, true);
+        break;
+      case 'room:call:join-ok':
+        groupApplyCall(msg, true);
+        break;
+      case 'room:call:joined':
+        groupApplyCall(msg, false);
+        break;
+      case 'room:call:left': {
+        if (msg.userId === me.id) { groupCleanup(); refreshRoomAfterCall(); return; }
+        groupApplyCall(msg, false);
+        break;
+      }
+      case 'room:call:hand':
+        if (msg.userId === me.id) groupCallHands[me.id] = !!msg.hand;
+        else if (msg.userId) groupCallHands[msg.userId] = !!msg.hand;
+        if (groupCallInCall) groupRenderGroupTiles();
+        break;
+      case 'room:call:media':
+        // The local user's flags stay authoritative; self-echoes must not
+        // overwrite them after camera/mute toggles.
+        if (msg.userId && msg.media) groupCallMedia[msg.userId] = { audio: !!msg.media.audio, video: !!msg.media.video };
+        if (groupCallInCall) groupRenderGroupTiles();
+        break;
+      case 'room:call:invite':
+        groupIncomingInviteModal(msg);
+        break;
+      case 'room:call:invite-ok':
+        break;
+      case 'room:call:ended':
+        groupCleanup();
+        refreshRoomAfterCall();
+        break;
+      case 'room:call:signal':
+        if (msg.roomId === groupCallRoomId) groupHandleSignal(msg.from, msg.data);
+        break;
+    }
+  }
+
+  function handleSocketEvent(msg) {
+    if (typeof msg.type === 'string' && msg.type.startsWith('room:call:')) {
+      handleGroupCallMessage(msg);
+      return;
+    }
+    if (msg.type === 'auth:ok') {
+      setRandomStatus('Connected. Press start to meet someone.');
+      setRandomButtons('idle');
+      if (pendingRandom) { pendingRandom = false; startRandom(); }
+      return;
+    }
+    if (msg.type === 'random:waiting') {
+      setRandomStatus(msg.message || 'Waiting for a stranger…');
+      setRandomButtons('waiting');
+      return;
+    }
+    if (msg.type === 'random:matched') {
+      randomChatId = msg.chat.chatId;
+      randomPartnerId = msg.chat.partner && msg.chat.partner.id;
+      if (msg.chat.partner) {
+        const label = $('#randomPeerLabel');
+        if (label) label.textContent = msg.chat.partner.displayName || msg.chat.partner.username || 'Stranger';
+      }
+      if (msg.chat.video) {
+        setRandomStatus(activeCallId ? 'Video call connected' : 'Video ready. Starting the call…');
+      } else {
+        setRandomStatus('Text chat connected. Ask a question and keep it friendly.');
+      }
+      setRandomButtons('active');
+      return;
+    }
+    if (msg.type === 'call:start') {
+      activeCallId = msg.callId;
+      randomPartnerId = msg.mate && msg.mate.id;
+      const label = $('#randomPeerLabel');
+      if (label && msg.mate) label.textContent = msg.mate.displayName || msg.mate.username || 'Stranger';
+      setRandomButtons('active');
+      if (msg.initiator === me.id) beginRandomOffer();
+      else ensureRandomLocal().then(() => setRandomStatus('Connecting to ' + (msg.mate && (msg.mate.displayName || msg.mate.username)) + '…')).catch((err) => setRandomStatus('Camera/microphone unavailable: ' + err.message + ' You can still chat.'));
+      return;
+    }
+    if (msg.type === 'call:ended') {
+      if (msg.callId === activeCallId) { endRandomCall(msg.reason || 'call ended', true); setRandomButtons('ended'); }
+      return;
+    }
+    if (msg.type === 'signal') {
+      if (msg.callId === activeCallId && msg.from === randomPartnerId) handleRandomSignal(msg.data);
+      return;
+    }
+    if (msg.type === 'random:message' || msg.type === 'random:message:ack') {
+      if (msg.chatId === randomChatId) appendRandomMessage(msg.message);
+      return;
+    }
+    if (msg.type === 'random:ended' || msg.type === 'random:left') {
+      endRandomCall(msg.reason || 'chat ended', false);
+      setRandomButtons('idle');
+      randomChatId = null;
+      randomPartnerId = null;
+      const box = $('#randomMessages');
+      if (box) box.innerHTML = '';
+      return;
+    }
+  }
+
+  function startRandom() {
+    if (!socket || socket.readyState !== 1) {
+      pendingRandom = true;
+      connectSocket();
+      setRandomStatus('Connecting to VEX…');
+      return;
+    }
+    pendingRandom = false;
+    if (activeCallId || randomChatId) return;
+    const box = $('#randomMessages');
+    if (box) box.innerHTML = '';
+    setRandomButtons('waiting');
+    setRandomStatus('Waiting for a stranger…');
+    wsSend({ type: 'random:join' });
+  }
+
+  function nextRandom() {
+    if (!socket || socket.readyState !== 1) { pendingRandom = true; connectSocket(); setRandomStatus('Connecting to VEX…'); return; }
+    setRandomButtons('waiting');
+    setRandomStatus('Finding the next person…');
+    wsSend({ type: 'random:next' });
+  }
+
+  function endRandom() {
+    if (!socket || socket.readyState !== 1) return;
+    wsSend({ type: 'random:leave' });
+    endRandomCall('left', false);
+    randomChatId = null;
+    randomPartnerId = null;
+    const box = $('#randomMessages');
+    if (box) box.innerHTML = '';
+  }
+
+  function sendRandomMessage(event) {
+    event.preventDefault();
+    const input = $('#randomInput');
+    const body = input.value.trim();
+    if (!body) return;
+    if (!randomChatId) { toast('Join a random chat first.', 'error'); return; }
+    wsSend({ type: 'random:message', chatId: randomChatId, body });
+    input.value = '';
+  }
+
+  function switchView(name) {
+    $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+    $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+    if (name === 'messages') {
+      startMessagePolls();
+      loadConversations({ selectFirst: true });
+    } else if (name === 'rooms') loadRooms();
+    if (name === 'communities') {
+      if (currentCommunityId) openCommunity(currentCommunityId);
+      else loadCommunities().then(() => { if (communities.length) openCommunity(communities[0].id); });
+    }
+    if (name === 'market') loadMarket();
+    if (name === 'feed') loadFeed();
+    if (name === 'random') { connectSocket(); setRandomButtons('idle'); }
+    if (name === 'profile') loadProfile();
+    if (name === 'discover') loadDiscover(discoveryMode);
+    if (name !== 'messages') stopMessagePolls();
+    const tabsEl = document.querySelector('.tabs');
+    if (tabsEl && window.innerWidth <= 720) {
+      const active = tabsEl.querySelector('button.active');
+      if (active) {
+        const tr = tabsEl.getBoundingClientRect(), ar = active.getBoundingClientRect();
+        if (ar.left < tr.left || ar.right > tr.right) {
+          tabsEl.scrollLeft += (ar.left + ar.right) / 2 - (tr.left + tr.right) / 2;
+        }
+      }
+    }
+  }
+
+  async function login(username, password) {
+    const data = await api('/api/auth/login', { method: 'POST', body: { username, password } });
+    token = data.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    showApp(data.user);
+  }
+
+  async function logout() {
+    try { await api('/api/auth/logout', { method: 'POST', body: {} }); } catch (_) {}
+    token = '';
+    localStorage.removeItem(TOKEN_KEY);
+    me = null;
+    currentRoom = null;
+    currentConversationId = null;
+    currentConversation = null;
+    if (socket) { socket.close(); socket = null; }
+    endRandomCall('logged out', false);
+    randomChatId = null;
+    randomPartnerId = null;
+    if (roomPollTimer) clearInterval(roomPollTimer);
+    stopMessagePolls();
+    showAuth();
+  }
+
+  function initGroupCall() {
+    const joinBtn = $('#groupCallJoinBtn');
+    if (joinBtn) joinBtn.addEventListener('click', groupJoinCall);
+    const leaveBtn = $('#groupCallLeaveBtn');
+    if (leaveBtn) leaveBtn.addEventListener('click', groupLeaveCall);
+    const muteBtn = $('#groupCallMuteBtn');
+    if (muteBtn) muteBtn.addEventListener('click', groupToggleMute);
+    const cameraBtn = $('#groupCallCameraBtn');
+    if (cameraBtn) cameraBtn.addEventListener('click', groupToggleCamera);
+    const handBtn = $('#groupCallHandBtn');
+    if (handBtn) handBtn.addEventListener('click', groupToggleHand);
+    const inviteBtn = $('#groupCallInviteBtn');
+    if (inviteBtn) inviteBtn.addEventListener('click', groupInviteModal);
+  }
+
+  function initAuth() {
+    el.tabLogin.addEventListener('click', () => {
+      el.tabLogin.classList.add('active');
+      el.tabRegister.classList.remove('active');
+      el.loginForm.hidden = false;
+      el.registerForm.hidden = true;
+      el.authError.classList.remove('show');
+    });
+    el.tabRegister.addEventListener('click', () => {
+      el.tabRegister.classList.add('active');
+      el.tabLogin.classList.remove('active');
+      el.loginForm.hidden = true;
+      el.registerForm.hidden = false;
+      el.authError.classList.remove('show');
+    });
+
+    el.loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      el.authError.classList.remove('show');
+      try {
+        await login($('#loginUser').value.trim(), $('#loginPass').value);
+      } catch (err) {
+        el.authError.textContent = err.message;
+        el.authError.classList.add('show');
+      }
+    });
+
+    el.registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      el.authError.classList.remove('show');
+      try {
+        const data = await api('/api/auth/register', {
+          method: 'POST',
+          body: {
+            username: $('#regUser').value.trim(),
+            email: $('#regEmail').value.trim(),
+            displayName: $('#regName').value.trim(),
+            age: Number($('#regAge').value),
+            password: $('#regPass').value,
+            country: 'US',
+            gender: 'any',
+            interests: ['Music'],
+            bio: 'New to VEX.',
+          },
+        });
+        token = data.token;
+        localStorage.setItem(TOKEN_KEY, token);
+        showApp(data.user);
+      } catch (err) {
+        el.authError.textContent = err.message;
+        el.authError.classList.add('show');
+      }
+    });
+
+    $$('[data-demo]').forEach((b) => b.addEventListener('click', async () => {
+      const u = b.dataset.demo;
+      el.tabLogin.click();
+      b.disabled = true;
+      try {
+        await login(u, 'demo123');
+      } catch (err) {
+        el.authError.textContent = err.message;
+        el.authError.classList.add('show');
+      } finally {
+        b.disabled = false;
+      }
+    }));
+
+    $('#logoutBtn').addEventListener('click', logout);
+    $('#createRoomBtn').addEventListener('click', openCreateRoomModal);
+    $('#sellBtn').addEventListener('click', openSellModal);
+    $('#newPostBtn').addEventListener('click', openPostModal);
+    $('#randomStartBtn').addEventListener('click', startRandom);
+    $('#randomNextBtn').addEventListener('click', nextRandom);
+    $('#randomEndBtn').addEventListener('click', endRandom);
+    $('#randomForm').addEventListener('submit', sendRandomMessage);
+    $$('.tabs button').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+    el.refreshMessagesBtn.addEventListener('click', () => loadConversations({ selectFirst: true }));
+    el.conversationsList.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-conversation]');
+      if (row) openConversation(row.dataset.conversation);
+    });
+    el.messagePanel.addEventListener('click', (e) => {
+      const edit = e.target.closest('[data-edit-message]');
+      if (edit) {
+        e.preventDefault();
+        editMessage(edit.dataset.editMessage);
+        return;
+      }
+      const del = e.target.closest('[data-delete-message]');
+      if (del) {
+        e.preventDefault();
+        deleteMessage(del.dataset.deleteMessage);
+      }
+    });
+    $$('.filter', el.discoveryFilters).forEach((b) => b.addEventListener('click', () => loadDiscover(b.dataset.mode)));
+    el.discoveryGrid.addEventListener('click', async (e) => {
+      const message = e.target.closest('[data-message]');
+      if (message) {
+        const convs = await api('/api/conversations');
+        const existing = (convs.conversations || []).find((c) => c.peer && c.peer.id === message.dataset.message);
+        let conversationId = existing ? existing.id : null;
+        if (!conversationId) {
+          const created = await api('/api/conversations', { method: 'POST', body: { peerId: message.dataset.message } });
+          conversationId = created.conversation.id;
+        }
+        currentConversationId = conversationId;
+        switchView('messages');
+        openConversation(conversationId);
+        return;
+      }
+      const req = e.target.closest('[data-request]');
+      if (req) {
+        try {
+          await api('/api/friends/request', { method: 'POST', body: { userId: req.dataset.request } });
+          toast('Friend request sent');
+          loadDiscover(discoveryMode);
+        } catch (err) { toast(err.message, 'error'); }
+        return;
+      }
+      const follow = e.target.closest('[data-follow]');
+      if (follow) {
+        try {
+          await api('/api/users/' + follow.dataset.follow + '/follow', { method: 'POST', body: {} });
+          toast('Followed');
+          loadDiscover(discoveryMode);
+        } catch (err) { toast(err.message, 'error'); }
+      }
+    });
+    el.roomsList.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-room]');
+      if (row) openRoom(row.dataset.room);
+    });
+    el.marketGrid.addEventListener('click', (e) => {
+      const open = e.target.closest('[data-open-item]');
+      if (open) { openItem(open.dataset.openItem); return; }
+      const fav = e.target.closest('[data-fav]');
+      if (fav) {
+        const id = fav.dataset.fav;
+        api('/api/marketplace/' + id + '/favorite', { method: 'POST', body: {} })
+          .then((data) => {
+            toast(data.favorited ? 'Added to favorites' : 'Removed from favorites');
+            loadMarket();
+          })
+          .catch((err) => toast(err.message, 'error'));
+      }
+    });
+    el.storiesScroll.addEventListener('click', (e) => {
+      const story = e.target.closest('[data-story]');
+      if (story) openStory(story.dataset.story);
+    });
+    el.feedGrid.addEventListener('click', (e) => {
+      const like = e.target.closest('[data-like]');
+      if (like) {
+        const id = like.dataset.like;
+        api('/api/posts/' + id + '/like', { method: 'POST', body: {} })
+          .then((data) => {
+            if (data && data.likeCount != null) {
+              like.classList.toggle('active', !!data.liked);
+              like.textContent = (data.liked ? '♥' : '♡') + ' ' + data.likeCount;
+            } else loadFeed();
+          })
+          .catch((err) => { toast(err.message, 'error'); loadFeed(); });
+        return;
+      }
+      const story = e.target.closest('[data-story]');
+      if (story) { openStory(story.dataset.story); return; }
+      const commentToggle = e.target.closest('[data-comment-toggle]');
+      if (commentToggle) {
+        const form = commentToggle.closest('.feed-card');
+        const input = form && form.querySelector('input');
+        if (input) input.focus();
+        return;
+      }
+      const share = e.target.closest('[data-share]');
+      if (share) {
+        const url = new URL(location.href + '#post=' + share.dataset.share, location.origin);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url.href).then(() => toast('Link copied')).catch(() => toast('Could not copy link', 'error'));
+        } else toast('Could not copy link', 'error');
+      }
+    });
+    el.feedGrid.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-comment-form]');
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector('input');
+      const body = input.value.trim();
+      if (!body) return;
+      api('/api/posts/' + form.dataset.commentForm + '/comments', { method: 'POST', body: { body } })
+        .then(() => { input.value = ''; loadFeed(); })
+        .catch((err) => toast(err.message, 'error'));
+    });
+    el.communitiesList.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-community]');
+      if (item) openCommunity(item.dataset.community);
+    });
+    el.communityFeed.addEventListener('click', (e) => {
+      const like = e.target.closest('[data-like]');
+      if (like) {
+        const id = like.dataset.like;
+        api('/api/posts/' + id + '/like', { method: 'POST', body: {} })
+          .then((data) => {
+            if (data && data.likeCount != null) {
+              like.classList.toggle('active', !!data.liked);
+              like.textContent = (data.liked ? '♥' : '♡') + ' ' + data.likeCount;
+            } else loadCommunities();
+          })
+          .catch((err) => { toast(err.message, 'error'); loadCommunityPosts(); });
+        return;
+      }
+      const commentToggle = e.target.closest('[data-comment-toggle]');
+      if (commentToggle) {
+        const form = commentToggle.closest('.feed-card');
+        const input = form && form.querySelector('input');
+        if (input) input.focus();
+        return;
+      }
+      const share = e.target.closest('[data-share]');
+      if (share) {
+        const url = new URL(location.href + '#post=' + share.dataset.share, location.origin);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url.href).then(() => toast('Link copied')).catch(() => toast('Could not copy link', 'error'));
+        } else toast('Could not copy link', 'error');
+      }
+    });
+    el.communityFeed.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-comment-form]');
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector('input');
+      const body = input.value.trim();
+      if (!body) return;
+      api('/api/posts/' + form.dataset.commentForm + '/comments', { method: 'POST', body: { body } })
+        .then(() => { input.value = ''; loadCommunityPosts(); })
+        .catch((err) => toast(err.message, 'error'));
+    });
+    $('#createCommunityBtn').addEventListener('click', openCreateCommunityModal);
+    el.modalRoot.addEventListener('click', (e) => {
+      if (e.target === el.modalRoot) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  }
+
+  async function boot() {
+    initGroupCall();
+    initAuth();
+    if (token) {
+      try {
+        const data = await api('/api/auth/me');
+        showApp(data.user);
+      } catch (_) {
+        token = '';
+        localStorage.removeItem(TOKEN_KEY);
+        showAuth();
+      }
+    } else {
+      showAuth();
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
